@@ -1,0 +1,49 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Python checks (appendix data, criteria, order-6 recomputation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The GAP-dependent steps (enumerate_1_to_6.g, verify_certificates.g) are
+      # reported as SKIPPED by run_all.py when GAP is not installed; the three
+      # Python checks (appendix data, criterion regression, independent order-6
+      # recomputation from data/order6_tables.txt) run everywhere.
+      - name: Run acceptance script
+        run: python src/run_all.py
+
+  paper:
+    name: Build paper (XeLaTeX)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile main.tex
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: paper/main.tex
+          latexmk_use_xelatex: true
+          args: -interaction=nonstopmode -file-line-error
+
+      - name: Check output
+        run: |
+          test -f paper/main.pdf
+          ls -l paper/main.pdf
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf
+          if-no-files-found: error

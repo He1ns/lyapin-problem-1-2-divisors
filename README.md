@@ -78,7 +78,11 @@ lyapin-problem-1-2-divisors/
 ├── CITATION.cff
 ├── LICENSE
 ├── .gitignore
-├── paper/main.tex                  # LaTeX source (XeLaTeX)
+├── .github/workflows/verify.yml    # CI: Python checks + XeLaTeX build
+├── paper/
+│   ├── main.tex                    # LaTeX source (XeLaTeX)
+│   ├── paper.pdf                   # compiled paper (28 pages)
+│   └── paper.docx                  # editable Word version
 ├── data/
 │   ├── counts_orders_1_to_6.csv
 │   ├── separating_examples.json    # multiplication tables + certificates
