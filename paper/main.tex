@@ -1,0 +1,818 @@
+\documentclass[11pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\linespread{1.5}
+\setlength{\emergencystretch}{4em}
+\tolerance=2000
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=2em}
+
+\pagestyle{plain}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\renewcommand{\proofname}{证明}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+\newcommand{\Dclass}{\mathbf{D}}
+\newcommand{\Bcomb}{\mathcal{B}_{\mathrm{comb}}}
+\newcommand{\Bclass}{\mathcal{B}}
+\newcommand{\Rcomb}{\mathcal{R}_{01}^{\mathrm{comb}}}
+\newcommand{\Rclass}{\mathcal{R}_{01}}
+\newcommand{\Mzero}{\mathcal{M}^{0}}
+\newcommand{\GH}{\mathrm{GH}}
+\newcommand{\Jalpha}{\mathfrak{J}_{\alpha}}
+\newcommand{\mnil}{\mathfrak{m}_{\mathrm{nil}}}
+\newcommand{\Pnil}{\mathcal{P}_{\mathrm{nil}}}
+\newcommand{\Unil}{U_{\mathrm{nil}}^{\mathrm{path}}}
+\newcommand{\Gdet}{G_{\mathrm{det}}}
+\newcommand{\zero}{0_{Q}}
+
+\title{有限 Brandt 半群与 0-1 Rees 矩阵半群除子的代数刻画与正全称 $(\omega)$-公理模式\thanks{研究受《Lyapin 笔记本》(arXiv:2604.04763) 中由 S.~Kublanovsky 提出的 Problem 1.2 启发。}\\[6pt]
+\large Algebraic Characterization and Positive Universal $(\omega)$-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups}
+\author{刘高李}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文研究《Lyapin 笔记本》(arXiv:2604.04763) 中的公开问题 Problem 1.2（由 S.~Kublanovsky 提出），给出了有限 Brandt 半群类与夹心矩阵（sandwich matrix）仅含 $0$ 和 $1$ 的有限完全 $0$-单半群类之全体除子（子半群的同态像）的充要代数刻画、显式有限宿主构造以及正全称 $(\omega)$-公式公理模式。主要结果如下：(1) 四类除子均非伪簇或准簇，且不存在变元数有界的公理基；在纯乘法签名的一阶正全称公式框架下，刻画含任意有限结构群的除子类必须引入有限半群的一元幂等幂运算 $x^\omega$。(2) 组合 Brandt 半群除子由双边零乘积等价图上的二分路径一致性律刻画；一般有限 Brandt 半群除子由同一图上的有向圈正则律（DCR）刻画。(3) 组合 0-1 Rees 矩阵半群除子由有向非零乘积图 $D(Q)$ 上的端点一致律刻画；一般 0-1 Rees 矩阵半群除子由闭链正则性、幂等生成核非周期性及强连通分量（SCC）自由积范式一致律 \eqref{eq:c1}--\eqref{eq:c3} 刻画。结合 GAP 与 Python 计算验证，我们在 $1$--$6$ 阶全部 $30767$ 个半群严格同构类中给出四类除子的准则计数 $(179, 315, 783, 1069)$，并为极小分离反例提供显式构造证书。
+
+\medskip
+\noindent\textbf{关键词：} 有限半群；Brandt 半群；0-1 Rees 矩阵半群；除子；正全称 $(\omega)$-公理模式；Graham--Houghton 图
+
+\medskip
+\begin{sloppypar}
+\noindent\textbf{Abstract (English):} We investigate Problem 1.2 of \emph{The Lyapin's Notebook} (arXiv:2604.04763), posed by S.~Kublanovsky, concerning the divisors (homomorphic images of subsemigroups) of finite Brandt semigroups and finite completely $0$-simple semigroups over $0$-$1$ sandwich matrices. We establish structural characterizations, explicit finite host constructions, and recursive positive universal $(\omega)$-axiom schemas for all four divisor classes. In particular, we prove that none of the four classes forms a pseudovariety or quasivariety, none admits an axiom basis with bounded variables, and the unary $\omega$-power operation is indispensable in the positive universal fragment when arbitrary finite structure groups are allowed. Computational verification across all $30767$ isomorphism classes of semigroups of orders $1$--$6$ yields the exact criterion counts $(179, 315, 783, 1069)$ together with explicit certificates for minimal separating examples.
+\end{sloppypar}
+
+\medskip
+\noindent\textbf{Keywords:} Finite semigroups; Brandt semigroups; $0$-$1$ Rees matrix semigroups; divisors; positive universal $(\omega)$-axiom schemas; Graham--Houghton graph
+
+\noindent\textbf{MSC 2020:} 20M10, 20M18, 20M35, 03C05
+\end{abstract}
+
+\section{引言与数理逻辑否定边界}
+
+设 $\mathcal{K}$ 为一类有限半群。称有限半群 $Q$ 为 $\mathcal{K}$ 的\textbf{除子}（divisor），记作 $Q \in \Dclass(\mathcal{K})$，若存在 $S \in \mathcal{K}$、子半群 $T \le S$ 及满同态 $\phi: T \twoheadrightarrow Q$。本文研究《Lyapin 笔记本》\cite{lyapin} 中的 Problem 1.2 所涉及的四类有限半群及其除子类。
+
+对于非空有限指标集 $I, \Lambda$、有限群 $G$（单位元记为 $1_G$）以及夹心矩阵（sandwich matrix）$P \in \{0, 1_G\}^{\Lambda \times I}$，定义带零 Rees 矩阵半群 $\Mzero(G; I, \Lambda; P) = (I \times G \times \Lambda) \cup \{0_S\}$，其中 $0_S$ 为外部零元，非零元素间的乘法定义为
+\[
+(i, g, \lambda)(j, h, \mu) = \begin{cases}
+(i, gh, \mu), & \text{若 } P[\lambda, j] = 1_G, \\
+0_S, & \text{若 } P[\lambda, j] = 0.
+\end{cases}
+\]
+由 Rees 定理（见 \cite{howie}），$\Mzero(G; I, \Lambda; P)$ 为有限完全 $0$-单半群当且仅当 $P$ 是\textbf{正则的}（即 $P$ 无全零行与全零列）。当 $I = \Lambda = \{1, \dots, n\}$ 且 $P = I_n$ 为单位阵时，记 $B_n(G) = \Mzero(G; \{1,\dots,n\}, \{1,\dots,n\}; I_n)$ 为阶数 $n^2|G|+1$ 的有限 Brandt 半群；当 $G = \{1\}$ 为平凡群时简记为 $B_n(1)$ 与 $\Mzero(1; I, \Lambda; P)$。令
+\[
+\begin{aligned}
+\Bcomb &= \{B_n(1) : n \ge 1\}, \\
+\Bclass &= \{B_n(G) : n \ge 1,\ G \text{ 为有限群}\}, \\
+\Rcomb &= \{\Mzero(1; I, \Lambda; P) : I, \Lambda \text{ 为非空有限集},\ P \in \{0, 1\}^{\Lambda \times I} \text{ 正则}\}, \\
+\Rclass &= \{\Mzero(G; I, \Lambda; P) : I, \Lambda \text{ 为非空有限集},\ G \text{ 为有限群},\ P \in \{0, 1_G\}^{\Lambda \times I} \text{ 正则}\}.
+\end{aligned}
+\]
+显然有包含链 $\Dclass(\Bcomb) \subseteq \Dclass(\Bclass) \subseteq \Dclass(\Rclass)$ 与 $\Dclass(\Bcomb) \subseteq \Dclass(\Rcomb) \subseteq \Dclass(\Rclass)$。
+
+关于有限完全 $0$-单半群与 Brandt 半群的算法问题，可参见 Hall--Kublanovsky--Margolis--Sapir--Trotter \cite{hall}。
+
+对于有限半群 $S$ 中的任意元素 $x$，$x^\omega$ 表示由 $x$ 生成的有限单演子半群中唯一的幂等元（一元 $\omega$-幂运算，见 \cite{rhodes}）。称一个有限半群是\textbf{非周期的}（aperiodic），若其所有局部子群平凡，等价地对每个元素 $x$ 均有 $x^{\omega+1} = x^\omega$（即存在整数 $n \ge 1$ 使得 $x^{n+1} = x^n$）；在有限半群中，非周期性与 $\mathcal{H}$-平庸的\textbf{组合半群}（combinatorial semigroup）外延等价 \cite{rhodes}。
+
+\begin{proposition}[非伪簇性与非准簇性]\label{prop:non-pseudovariety}
+$\Dclass(\Bcomb)$、$\Dclass(\Bclass)$、$\Dclass(\Rcomb)$ 与 $\Dclass(\Rclass)$ 均不对有限直积封闭，故均不能由等式、伪恒等式或纯准等式刻画。
+\end{proposition}
+
+\begin{proof}
+二元半格 $Sl_2 = \{0, 1\}$（同构于 $B_1(1)$）与二元零半群 $N_2 = \{0, a\}$（$a^2 = 0$，同构于 $B_2(1)$ 的子半群 $\{(1,2), 0_S\}$）均属于 $\Dclass(\Bcomb)$。考虑直积 $Sl_2 \times Sl_2$：它包含两个不同的非零幂等元 $e' = (1,0)$ 与 $f' = (1,1)$，满足 $e'f' = f'e' = e'$。假设存在 $S \in \Rclass$、子半群 $T \le S$ 及满同态 $\phi: T \twoheadrightarrow Sl_2 \times Sl_2$。取原像 $\tilde{f} \in \phi^{-1}(f')$ 与 $\tilde{e}_0 \in \phi^{-1}(e')$，令 $f = \tilde{f}^\omega \in E(T)$，$e = (f \tilde{e}_0 f)^\omega \in E(T)$。因 $\phi$ 为同态，有 $\phi(f) = (f')^\omega = f'$ 与 $\phi(e) = (f'e'f')^\omega = (e')^\omega = e'$，故 $e, f$ 均为 $T$ 中非零幂等元且 $e \neq f$；同时 $fe = f(f\tilde{e}_0 f)^\omega = (f\tilde{e}_0 f)^\omega = e$ 且 $ef = e$。但在 $S = \Mzero(G; I, \Lambda; P)$ 中，非零幂等元必形如 $e = (i_1, 1_G, \lambda_1)$ 与 $f = (i_2, 1_G, \lambda_2)$；此时 $ef = e$ 给出 $(i_1, 1_G, \lambda_2) = (i_1, 1_G, \lambda_1)$，从而 $\lambda_1 = \lambda_2$，而 $fe = e$ 给出 $(i_2, 1_G, \lambda_1) = (i_1, 1_G, \lambda_1)$，从而 $i_1 = i_2$。合并即得 $e = f$，矛盾。因此 $Sl_2 \times Sl_2 \notin \Dclass(\Rclass)$，故 $\Dclass(\Bclass)$ 与 $\Dclass(\Rclass)$ 不对有限直积封闭。
+
+进一步，在 $N_2 \times Sl_2$ 中取 $3$ 元子半群 $Q_0 = \{(0,0), (0,1), (a,1)\}$，记 $0 = (0,0),\ e = (0,1),\ x = (a,1)$，则 $e^2 = x^2 = ex = xe = e$。由下文定理~\ref{thm:omega-necessary} 知 $Q_0 \notin \Dclass(\Rclass)$，故 $N_2 \times Sl_2 \notin \Dclass(\Rclass) \supseteq \Dclass(\Rcomb) \supseteq \Dclass(\Bcomb)$，因此组合类亦不对有限直积封闭。
+\end{proof}
+
+\begin{theorem}[无穷基与无界变元数]\label{thm:unbounded-vars}
+对任意 $k \ge 3$，定义 $2k+1$ 元 $3$-幂零半群 $N(k) = \{0, a_1, \dots, a_k, b_1, \dots, b_k\}$，其唯一非零乘积为 $a_i a_{i+1} = b_i$（下标模 $k$）。则 $N(k)$ 的一切由至多 $k-1$ 个元素生成的子半群均属于 $\Dclass(\Bcomb)$，但 $N(k) \notin \Dclass(\Rclass)$。因此四类均不存在变元数有界的正全称 $(\omega)$-公理基。
+\end{theorem}
+
+\begin{proof}
+\textbf{正向：} 设 $M \le N(k)$ 由至多 $k-1$ 个元素生成，记 $A_M = \{i \in \{1, \dots, k\} : a_i \in M\}$。由于每个 $a_i$ 均不出现在任何乘积的像中，任何生成集必须包含 $\{a_i : i \in A_M\}$，故 $|A_M| \le k-1$，从而存在 $i_0 \in \{1, \dots, k\} \setminus A_M$。将 $\{1, \dots, k\} \setminus \{i_0\}$ 沿循环序 $(i_0+1, \dots, k, 1, \dots, i_0-1)$ 重新编号为 $\{1, \dots, k-1\}$，得到严格保持相邻次序的双射 $\iota: \{1, \dots, k\} \setminus \{i_0\} \to \{1, \dots, k-1\}$（由于 $i_0 \notin A_M$，对任意 $i, i+1 \in A_M$ 恒有 $\iota(i+1) = \iota(i)+1$，其中 $i+1$ 模 $k$）。
+
+令 $B_{\mathrm{iso}} = \{i \in \{1, \dots, k\} : b_i \in M \text{ 且 } \{i, i+1\} \not\subseteq A_M\}$（即 $b_i \in M$ 无法由 $M$ 中 $a$-元乘得的情形）。在 $B_{3k}(1)$ 中定义映射
+\[
+\tilde{a}_i = (\iota(i), \iota(i)+1) \quad (i \in A_M), \qquad \tilde{b}_i = (k + 2i - 1, k + 2i) \quad (i \in B_{\mathrm{iso}}),
+\]
+并取由 $\{0_S\} \cup \{\tilde{a}_i : i \in A_M\} \cup \{\tilde{b}_i : i \in B_{\mathrm{iso}}\}$ 生成的子半群 $T \le B_{3k}(1)$。直接计算可见 $T \setminus \{0_S\}$ 仅包含四类互不相交的元素：
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $(\iota(i), \iota(i)+1)$（$i \in A_M$）；
+\item $(\iota(i), \iota(i)+2) = \tilde{a}_i \tilde{a}_{i+1}$（当 $i, i+1 \in A_M$ 时，此时必有 $b_i = a_i a_{i+1} \in M$）；
+\item $(k + 2i - 1, k + 2i)$（$i \in B_{\mathrm{iso}}$）；
+\item 长度 $\ge 3$ 的非零乘积集合 $I_{\ge 3} = \{(\iota(i), \iota(i)+d) \in T : d \ge 3\} \cup \{0_S\}$。
+\end{enumerate}
+由于嵌入映射的构造保证任何乘积 $(\iota(i), \iota(i)+d) \in T$ 均满足 $\iota(i)+d \le k$，而 $\tilde{b}_i = (k+2i-1, k+2i)$ 的首坐标 $k+2i-1 \ge k+1$，两类元素的乘积必为 $0_S$；又 $(k+2i-1, k+2i)$ 两两乘积为 $0_S$，故 $I_{\ge 3}$ 是 $T$ 的双边理想。构造从 Rees 商 $T / I_{\ge 3}$ 到 $M$ 的映射 $\psi: T / I_{\ge 3} \to M$：
+\[
+\psi(I_{\ge 3}) = 0, \qquad \psi(\iota(i), \iota(i)+1) = a_i, \qquad \psi(\iota(i), \iota(i)+2) = b_i, \qquad \psi(k+2i-1, k+2i) = b_i.
+\]
+由于每个 $b_i \in M$ 要么满足 $i, i+1 \in A_M$、要么满足 $i \in B_{\mathrm{iso}}$，$\psi$ 为双射；且在 $T/I_{\ge 3}$ 中唯一非零乘积为 $(\iota(i), \iota(i)+1)(\iota(i+1), \iota(i+1)+1) = (\iota(i), \iota(i)+2)$（当 $i, i+1 \in A_M$ 时），与 $M$ 中 $a_i a_{i+1} = b_i$ 完全对应。故 $T / I_{\ge 3} \cong M$，即 $M \in \Dclass(\Bcomb)$。
+
+\textbf{反向：} 设 $\phi: T \twoheadrightarrow N(k)$ 为某 $S = \Mzero(G; I, \Lambda; P) \in \Rclass$ 的子半群 $T \le S$ 上的满同态。为每个 $a_i$ 取原像 $\tilde{a}_i = (i_{\tilde{a}_i}, g_i, \lambda_{\tilde{a}_i}) \in \phi^{-1}(a_i)$，令 $w = \tilde{a}_1 \cdots \tilde{a}_k$。由于 $a_i a_{i+1} = b_i \neq 0$ 对每个 $i$（模 $k$）成立，必有 $\tilde{a}_i \tilde{a}_{i+1} \neq 0_S$，即 $P[\lambda_{\tilde{a}_i}, i_{\tilde{a}_{i+1}}] = 1_G$。逐段相乘得 $w = (i_{\tilde{a}_1}, g_1 \cdots g_k, \lambda_{\tilde{a}_k}) \neq 0_S$ 且 $w \tilde{a}_1 \neq 0_S$（因 $P[\lambda_{\tilde{a}_k}, i_{\tilde{a}_1}] = 1_G$）。于是 $w$ 落在有限极大子群 $H_{i_{\tilde{a}_1}, \lambda_{\tilde{a}_k}}$ 中，从而 $w^\omega \tilde{a}_1 = \tilde{a}_1$。两边作用 $\phi$ 得 $\phi(w)^\omega a_1 = a_1$；但 $k \ge 3$ 推出 $\phi(w) = a_1 \cdots a_k = 0$，故 $0 \cdot a_1 = a_1$，矛盾。
+
+\textbf{模型论推论：} 若某类 $\Dclass(\mathcal{K})$ 存在变元数 $\le m$ 的完备正全称 $(\omega)$-公理基 $\Sigma$，取 $k - 1 > m$。对 $N(k)$ 中任意至多 $m$ 元赋值，所涉及元素生成的子半群 $M \le N(k)$ 由至多 $m \le k-1$ 个元素生成，故 $M \in \Dclass(\Bcomb) \subseteq \Dclass(\mathcal{K})$，从而 $M \models \Sigma$；因正全称 $(\omega)$-公式只涉及元素本身及其 $\omega$-幂（仍落在 $M$ 内），该赋值在 $N(k)$ 中亦成立，故 $N(k) \models \Sigma$，与 $N(k) \notin \Dclass(\Rclass)$ 矛盾。
+\end{proof}
+
+\begin{theorem}[$\omega$-幂运算的逻辑必要性]\label{thm:omega-necessary}
+设 $Q_0 = \{0, e, x\}$ 满足 $e^2 = x^2 = ex = xe = e$，$0$ 为零元。则 $Q_0 \notin \Dclass(\Bclass)$ 且 $Q_0 \notin \Dclass(\Rclass)$，但 $Q_0$ 满足一切对 $\Dclass(\Bclass)$（以及对 $\Dclass(\Rclass)$）全体成员成立的、纯乘法签名的一阶正全称公式。因此，在纯乘法签名的一阶正全称公式框架下，刻画 $\Dclass(\Bclass)$ 与 $\Dclass(\Rclass)$ 必须引入一元 $\omega$-幂运算 $x^\omega$。
+\end{theorem}
+
+\begin{proof}
+在 $Q_0$ 中，$x^2 = e \neq 0$，但 $x^m = e \neq x$ 对一切 $m \ge 2$ 成立，故 $x^{\omega+1} = e \neq x$。然而由第 3 节定理~\ref{thm:rees} 的条件 \eqref{eq:c1}（取闭游走长度 $k=1$）可知，任何 $Q \in \Dclass(\Rclass)$ 若满足 $x^2 \neq 0_Q$，则必有 $x^{\omega+1} = x$。因此 $Q_0 \notin \Dclass(\Rclass) \supseteq \Dclass(\Bclass)$。
+
+另一方面，对每个 $m \ge 1$，取循环群 $C_m = \langle c_m \rangle$ 及有限 Brandt 半群 $B_1(C_m) = C_m \cup \{0\} \in \Bclass \subseteq \Dclass(\Bclass) \subseteq \Dclass(\Rclass)$。取自然数集 $\mathbb{N}$ 上的非主超滤子 $\mathcal{U}$，构造超积 $\mathcal{P} = \prod_{\mathcal{U}} B_1(C_m)$。设 $\varphi$ 为任意对 $\Dclass(\Bclass)$（或 $\Dclass(\Rclass)$）全体成员成立的纯乘法一阶正全称句子。由于每个因子 $B_1(C_m)$ 均满足 $\varphi$，由 {\L}o\'s 定理知 $\mathcal{P} \models \varphi$。在 $\mathcal{P}$ 中取元素 $g = [(c_m)_{m \ge 1}]$。对任意整数 $k \neq l \ge 1$，集合 $\{m \ge 1 : c_m^k \neq c_m^l\} = \{m \ge 1 : m \nmid |k-l|\}$ 为余有限集，故属于非主超滤子 $\mathcal{U}$，从而 $g^k \neq g^l$。因此 $g$ 在 $\mathcal{P}$ 中生成无限单演子半群 $\{g^k : k \ge 1\}$，且 $T = \{0_{\mathcal{P}}\} \cup \{g^k : k \ge 1\}$ 为 $\mathcal{P}$ 的子半群。映射 $\psi: T \twoheadrightarrow Q_0$（定义为 $\psi(0_{\mathcal{P}}) = 0$、$\psi(g) = x$、$\psi(g^k) = e$ 对一切 $k \ge 2$）为满同态。由于一阶正全称公式在子结构与满同态像下保持，故 $Q_0 \models \varphi$。
+\end{proof}
+
+\begin{definition}[零元吸收谓词]\label{def:zero-pred}
+对项 $u$ 与自由变元 $t$，记 $Z(u, t) \equiv (ut = u \wedge tu = u)$。在任意有限半群 $Q$ 中：若 $Q$ 含零元 $0_Q$，则 $u$ 满足 $\forall t \in Q,\ Z(u, t)$ 当且仅当 $u = 0_Q$（因 $0_Q$ 吸收一切元素，而任意 $u \neq 0_Q$ 在 $t = 0_Q$ 处有 $u \cdot 0_Q = 0_Q \neq u$）；若 $Q$ 无零元，则没有任何 $u \in Q$ 满足 $\forall t \in Q,\ Z(u, t)$（否则该 $u$ 即为零元）。
+\end{definition}
+
+\section{有限 Brandt 半群类的除子刻画（Problem 1.2(1)）}
+
+\begin{lemma}[有限半群幂等元提升引理]\label{lem:idempotent-lifting}
+设 $\phi: T \twoheadrightarrow Q$ 为有限半群间的满同态。则对 $Q$ 中任意幂等元 $e \in E(Q)$，存在 $T$ 中幂等元 $\tilde{e} \in E(T)$ 使得 $\phi(\tilde{e}) = e$；若 $Q$ 含零元 $0_Q$ 且 $e \neq 0_Q$，则 $\tilde{e}$ 非零。
+\end{lemma}
+
+\begin{proof}
+取任意原像 $\tilde{x} \in \phi^{-1}(e)$，令 $\tilde{e} = \tilde{x}^\omega \in E(T)$。因 $\phi$ 为同态且 $e^2 = e$，故 $\phi(\tilde{e}) = \phi(\tilde{x})^\omega = e^\omega = e$。
+\end{proof}
+
+设有限半群 $Q$ 含零元 $0_Q$，记 $Q^\times = Q \setminus \{0_Q\}$。构造左、右端点形式集 $V_L = \{L_x : x \in Q^\times\}$、$V_R = \{R_x : x \in Q^\times\}$，并在 $V_L \sqcup V_R$ 上取由关系
+\[
+R_x \sim L_y \iff xy \neq 0_Q
+\]
+生成的最小等价关系 $\sim$（即其自反对称传递闭包）。令 $I = (V_L \sqcup V_R)/{\sim}$，记 $\ell(x) = [L_x]$、$r(x) = [R_x]$，得到有向多重图 $\Gamma_Q = (I, Q^\times)$，其中每条有向边 $x \in Q^\times$ 连接 $\ell(x) \to r(x)$。若 $r(x_t) = \ell(x_{t+1})$ 对 $1 \le t < k$ 成立，称 $(x_1, \dots, x_k)$ 为 $\Gamma_Q$ 中的一条\textbf{合法 $\sim$-游走}（或合法 $\sim$-路径）。
+
+\begin{theorem}[组合 Brandt 半群除子刻画]\label{thm:brandt-comb}
+有限半群 $Q \in \Dclass(\Bcomb)$ 当且仅当：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 若 $Q$ 无零元，则 $Q \notin \Dclass(\Bcomb)$（一元半群以唯一元素为零元，故 $\Dclass(\Bcomb)$ 的每个成员都含零元；特别地 $\{0\}$ 同构于 $B_1(1)$ 的子半群 $\{0_S\}$）；
+\item 若 $Q$ 含零元 $0_Q$，则对 $\Gamma_Q$ 中任意两条起止顶点相同的合法 $\sim$-游走 $(x_1, \dots, x_k)$ 与 $(y_1, \dots, y_m)$：
+\begin{equation}\label{eq:bcomb}
+\ell(x_1) = \ell(y_1) \ \wedge\ r(x_k) = r(y_m) \ \Longrightarrow\ x_1 \cdots x_k = y_1 \cdots y_m.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{无零情形：} $B_n(1)$ 的不含零子半群必落在单个对角元 $\{(i,i)\}$ 中，其同态像至多一元（而单元半群自身含零元）；反之单元半群同构于 $B_1(1)$ 的子半群 $\{0_S\}$。
+
+\textbf{含零必要性：} 设 $\phi: T \twoheadrightarrow Q$，$T \le B_n(1)$。为每个 $x \in Q^\times$ 取原像 $\tilde{x} = (i_x, j_x) \in T \setminus \{0_S\}$，定义函数 $f: V_L \sqcup V_R \to \{1, \dots, n\}$ 为 $f(L_x) = i_x$、$f(R_x) = j_x$。若 $R_x \sim L_y$，则 $xy \neq 0_Q \implies \tilde{x}\tilde{y} \neq 0_S \implies j_x = i_y$，即 $f(R_x) = f(L_y)$。由于等价关系 $\sim$ 是生成关系 $\{(R_x, L_y) : xy \neq 0_Q\}$ 的自反对称传递闭包，沿任意等价链归纳可得 $u \sim v \implies f(u) = f(v)$，故 $f$ 良定义地诱导顶点映射 $\psi: I \to \{1, \dots, n\}$。任意合法 $\sim$-游走 $(x_1, \dots, x_k)$ 在 $T$ 中对应乘积 $\tilde{x}_1 \cdots \tilde{x}_k = (\psi(\ell(x_1)), \psi(r(x_k)))$，仅取决于首尾顶点，故经 $\phi$ 映至 $Q$ 必相等。
+
+\textbf{含零充分性：} 若 $Q^\times = \emptyset$（即 $|Q| = 1$），取宿主 $B_1(1)$ 与子半群 $T = \{0_S\}$，结论平凡；以下设 $Q^\times \neq \emptyset$（从而 $I \neq \emptyset$）。在 $B_I(1)$ 中取由 $\{0_S\} \cup \{(\ell(x), r(x)) : x \in Q^\times\}$ 生成的子半群 $T$。每个 $(i, j) \in T \setminus \{0_S\}$ 均可表为某条 $i \to j$ 合法 $\sim$-游走之积，定义 $\phi(i, j) = x_1 \cdots x_k$、$\phi(0_S) = 0_Q$。由 \eqref{eq:bcomb} 知 $\phi$ 良定义且满射。对 $a = (i, j),\ b = (j', m) \in T \setminus \{0_S\}$（分别由 $x_1\cdots x_k$ 与 $y_1\cdots y_m$ 见证）：若 $j = j'$，则 $(x_1, \dots, x_k, y_1, \dots, y_m)$ 仍为 $i \to m$ 合法 $\sim$-游走，故 $\phi(ab) = \phi(i,m) = x_1\cdots x_k y_1\cdots y_m = \phi(a)\phi(b)$；若 $j \neq j'$，则 $ab = 0_S$，且由 $r(x_k) = j \neq j' = \ell(y_1)$ 知 $x_k y_1 = 0_Q$，结合律给出 $\phi(a)\phi(b) = (x_1\cdots x_k)(y_1\cdots y_m) = 0_Q = \phi(ab)$。故 $\phi$ 为满同态。
+\end{proof}
+
+\begin{theorem}[一般有限 Brandt 半群除子刻画]\label{thm:brandt}
+有限半群 $Q \in \Dclass(\Bclass)$ 当且仅当：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 若 $Q$ 无零元，则 $Q$ 为有限群；
+\item 若 $Q$ 含零元 $0_Q$，则满足\textbf{有向圈正则律（DCR）}：对 $\Gamma_Q$ 中任意顶点 $i \in I$ 及任意起止于 $i$ 的闭游走 $(x_1, \dots, x_k)$，记 $w = x_1 \cdots x_k$，恒有
+\begin{equation}\label{eq:dcr}
+\begin{aligned}
+& w \neq 0_Q, \qquad w^{\omega+1} = w, \\
+& \forall x \in Q^\times:\ \big(\ell(x) = i \implies w^\omega x = x\big) \wedge \big(r(x) = i \implies x w^\omega = x\big).
+\end{aligned}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{无零情形：} $B_n(G)$ 的不含零子半群必落在单个对角子群 $H_{ii} \cong G$ 中，其像为有限群；反之任意有限群 $G \cong B_1(G) \setminus \{0_S\}$。
+
+以下设 $Q$ 含零元 $0_Q$。对 $i, j \in I$，记 $P_{i,j}$ 为 $\Gamma_Q$ 中从 $i$ 到 $j$ 的所有非空合法 $\sim$-游走之 $Q$-乘积的集合。称顶点集 $I$ 的强连通分量（SCC）$C_\alpha$ 为\textbf{非平凡的}，若其内部至少含有一条有向边（即存在 $x \in Q^\times$ 使得 $\ell(x), r(x) \in C_\alpha$）。注意：若 $\ell(x), r(x) \in C_\alpha$，则由强连通性存在从 $r(x)$ 到 $\ell(x)$ 的合法游走，从而 $x$ 必位于某条全在 $C_\alpha$ 内的闭游走上；反之，若 $\ell(x) \in C_\alpha$ 与 $r(x) \in C_\beta$ 属不同 SCC（$\alpha \neq \beta$），则由 $\Gamma_Q$ 的 SCC 凝聚图为有向无环图（DAG），$x$ 不属于任何闭游走，记此类跨分量边集为 $N_{\mathrm{nil}}$。
+
+\textbf{必要性：} 设 $\phi: T \twoheadrightarrow Q$，$T \le B_n(G)$。与定理~\ref{thm:brandt-comb} 同理诱导顶点映射 $\psi: I \to \{1, \dots, n\}$。对顶点 $i$ 处的闭游走 $(x_1, \dots, x_k)$，有 $\tilde{w} = \tilde{x}_1 \cdots \tilde{x}_k = (\psi(i), g, \psi(i)) \neq 0_S$，故 $\tilde{w}^{|G|} = (\psi(i), 1_G, \psi(i))$。若 $w = \phi(\tilde{w}) = 0_Q$，则对任意 $\ell(x) = i$ 的边有
+\[
+x = \phi(\tilde{x}) = \phi\big((\psi(i), 1_G, \psi(i)) \tilde{x}\big) = \phi(\tilde{w}^{|G|} \tilde{x}) = 0_Q \cdot x = 0_Q,
+\]
+矛盾。故 $w \neq 0_Q$，且 $w$ 落在有限群 $\phi(T \cap H_{\psi(i),\psi(i)})$ 中，从而 $w^{\omega+1} = w$，且 $w^\omega = \phi(\psi(i), 1_G, \psi(i))$ 对起止于 $i$ 的边作左右恒等作用。
+
+\textbf{充分性：} 若 $Q^\times = \emptyset$（即 $|Q| = 1$），取宿主 $B_1(1)$ 与子半群 $T = \{0_S\}$，结论平凡；以下设 $Q^\times \neq \emptyset$，从而 $I \neq \emptyset$。依以下四步构造有限宿主与满同态：
+\begin{itemize}[leftmargin=2.2em]
+\item[(a)] \textbf{局部群结构与 $C_\alpha$ 内部游走非零性：} 设 $C_\alpha$ 为非平凡 SCC，即存在边 $x_0 \in Q^\times$ 使 $\ell(x_0), r(x_0) \in C_\alpha$。对任意 $i \in C_\alpha$，由强连通性存在从 $i$ 到 $\ell(x_0)$ 的游走 $W_1$ 与从 $r(x_0)$ 到 $i$ 的游走 $W_2$，拼接 $(W_1, x_0, W_2)$ 即得起止于 $i$ 的非空闭游走，故 $P_{i,i} \neq \emptyset$。进一步，$P_{i,i}$ 在 $Q$ 乘法下封闭（两条起止于 $i$ 的闭游走拼接仍为起止于 $i$ 的闭游走），且由 \eqref{eq:dcr} 知 $P_{i,i} \subseteq Q^\times$ 以及对一切 $w \in P_{i,i}$ 有 $w^{\omega+1} = w$。
+
+今证明有限半群 $P_{i,i}$ 仅含唯一幂等元：任取两个幂等元 $e, f \in P_{i,i}$。依定义，$e = x_1 \cdots x_k$ 为某条起止于 $i$ 的闭游走 $(x_1, \dots, x_k)$ 之积（故 $\ell(x_1) = r(x_k) = i$），且因 $e^2 = e$ 有 $e^\omega = e$；同理，$f = y_1 \cdots y_m$ 为某条起止于 $i$ 的闭游走 $(y_1, \dots, y_m)$ 之积（故 $\ell(y_1) = r(y_m) = i$），且 $f^\omega = f$。由 \eqref{eq:dcr} 对 $(x_1, \dots, x_k)$ 及边 $y_1 \in Q^\times$（$\ell(y_1) = i$）应用左恒等律得 $e y_1 = e^\omega y_1 = y_1$，右乘 $y_2 \cdots y_m$ 即得
+\[
+ef = e(y_1 y_2 \cdots y_m) = (e y_1) y_2 \cdots y_m = y_1 y_2 \cdots y_m = f.
+\]
+对称地，由 \eqref{eq:dcr} 对 $(y_1, \dots, y_m)$ 及边 $x_k \in Q^\times$（$r(x_k) = i$）应用右恒等律得 $x_k f = x_k f^\omega = x_k$，左乘 $x_1 \cdots x_{k-1}$ 即得
+\[
+ef = (x_1 \cdots x_{k-1} x_k) f = x_1 \cdots x_{k-1} (x_k f) = x_1 \cdots x_{k-1} x_k = e.
+\]
+因此 $e = ef = f$，即 $P_{i,i}$ 存在唯一幂等元 $e_i$。因有限半群 $P_{i,i}$ 中每个元素 $a$ 的幂等幂 $a^\omega \in P_{i,i}$ 必等于 $e_i$，且 $a^{\omega+1} = a$，故 $H_i = P_{i,i}$ 构成以 $e_i$ 为单位元的有限群；同时对任意起止于 $i$ 的边 $x \in Q^\times$，由 \eqref{eq:dcr} 恒有 $\ell(x) = i \implies e_i x = x$ 及 $r(x) = i \implies x e_i = x$。最后，若 $(z_1, \dots, z_s)$ 为 $C_\alpha$ 内部（所有端点均在 $C_\alpha$ 中）的任意合法 $\sim$-游走，由强连通性可将其延拓为闭游走，故 $z_1 \cdots z_s \neq 0_Q$。
+
+\item[(b)] \textbf{基点平凡化（坐标标架）：} 在每个非平凡 SCC $C_\alpha$ 中固定基点 $i_0 \in C_\alpha$，记 $H_\alpha = H_{i_0}$。取 $u_{i_0} = v_{i_0} = e_{i_0}$；对 $i \in C_\alpha \setminus \{i_0\}$，任取 $u_i \in P_{i_0, i}$ 与 $v'_i \in P_{i, i_0}$，则 $u_i v'_i \in H_\alpha$，令 $v_i = v'_i (u_i v'_i)^{-1} \in P_{i, i_0}$。直接计算得 $u_i v_i = e_{i_0}$；又 $v_i u_i \in H_i$ 为幂等元（$(v_i u_i)^2 = v_i (u_i v_i) u_i = v_i e_{i_0} u_i = v_i u_i$），由 (a) 中 $H_i$ 唯一幂等元知 $v_i u_i = e_i$。
+
+\item[(c)] \textbf{分量同态与分段还原律：} 对 $C_\alpha$ 内任意边 $x$（$\ell(x) = j, r(x) = k \in C_\alpha$），定义 $\eta_\alpha(x) = u_j x v_k \in H_\alpha$。由 (a) 中 $e_j x = x = x e_k$，有还原公式 $v_j \eta_\alpha(x) u_k = (v_j u_j) x (v_k u_k) = e_j x e_k = x$。若 $x, y$ 均为 $C_\alpha$ 内边且满足 $r(x) = j = \ell(y)$（记 $i = \ell(x), k = r(y) \in C_\alpha$），则 $(x, y)$ 为 $C_\alpha$ 内的合法 $\sim$-游走，由 (a) 必有 $xy \neq 0_Q$。进一步，取定义 $e_i$ 的闭游走 $(w_1, \dots, w_t)$（$r(w_t) = i$），则 $w_1 \cdots w_t (xy) = e_i (xy) = (e_i x)y = xy \neq 0_Q$，故 $w_t (xy) \neq 0_Q$，从而 $R_{w_t} \sim L_{xy}$，即 $\ell(xy) = [L_{xy}] = [R_{w_t}] = i \in C_\alpha$；同理 $r(xy) = k \in C_\alpha$。因此 $xy$ 仍是 $C_\alpha$ 内的有向边且起点为 $i$、终点为 $k$，于是 $\eta_\alpha(xy)$ 良定义且满足
+\[
+\eta_\alpha(x)\eta_\alpha(y) = (u_i x v_j)(u_j y v_k) = u_i x e_j y v_k = u_i (xy) v_k = \eta_\alpha(xy).
+\]
+对长度 $r \ge 1$ 归纳即得\textbf{单 SCC 分段还原律}：对 $C_\alpha$ 内任意非空合法 $\sim$-游走 $(z_1, \dots, z_r)$（起点 $p = \ell(z_1)$、终点 $q = r(z_r)$），其乘积满足 $z_1 \cdots z_r = v_p \big(\eta_\alpha(z_1)\cdots\eta_\alpha(z_r)\big) u_q$。
+
+\item[(d)] \textbf{显式有限群编码与满同态：} 模仿第~\ref{sec:explicit-group}节引理~\ref{lem:nil-group}，令 $\Pnil(\Gamma_Q)$ 为 $\Gamma_Q$ 中所有合法 $\sim$-游走实际出现过的 $N_{\mathrm{nil}}$ 边子序列集合（含空串）。由于凝聚图为 DAG，每条边 $n \in N_{\mathrm{nil}}$ 在任何合法游走中至多出现一次，故 $\Pnil(\Gamma_Q)$ 有限且对连续子串封闭，构造对应的有限 $2$-群 $\Unil = 1 + \mnil$。令有限群
+\[
+\Gamma = \Big(\prod_\alpha H_\alpha\Big) \times \Unil.
+\]
+在有限 Brandt 半群 $S = B_I(\Gamma)$ 中，将每条边 $x \in Q^\times$ 编码为 $\tilde{x} = (\ell(x), \gamma(x), r(x))$（若 $\ell(x), r(x) \in C_\alpha$，则 $\gamma(x)$ 在 $H_\alpha$ 分量取 $\eta_\alpha(x)$、其余取 $1$；若 $x = n \in N_{\mathrm{nil}}$，则 $\gamma(x)$ 在 $\Unil$ 分量取 $1 + \bar{X}_n$、其余取 $1$），取 $T = \langle \{0_S\} \cup \{\tilde{x} : x \in Q^\times\} \rangle \le S$。
+
+设两条非空合法 $\sim$-游走 $W = (x_1, \dots, x_k)$ 与 $W' = (y_1, \dots, y_m)$ 具有相同的起止顶点 $(i, j)$ 及相同的群坐标 $g = \gamma(x_1)\cdots\gamma(x_k) = \gamma(y_1)\cdots\gamma(y_m) \in \Gamma$。由引理~\ref{lem:nil-group}，$g$ 的 $\Unil$ 分量唯一最高次项还原相同的 $N_{\mathrm{nil}}$ 边序列 $(n_1, \dots, n_s)$。删去 $(n_1, \dots, n_s)$ 后，$W$ 与 $W'$ 均被切分为 $s+1$ 个（可能为空的）子区间段 $W_0, \dots, W_s$ 与 $W'_0, \dots, W'_s$，使得对每个 $0 \le t \le s$，$W_t$ 与 $W'_t$ 均起于同一顶点 $p_t$（$p_0 = i$，且当 $t \ge 1$ 时 $p_t = r(n_t)$）、止于同一顶点 $q_t$（当 $t < s$ 时 $q_t = \ell(n_{t+1})$，$q_s = j$），且两段均不含 $N_{\mathrm{nil}}$ 边。因此 $W_t$ 与 $W'_t$ 中的全部边均不跨 SCC，从而 $p_t$ 与 $q_t$ 必属同一 SCC $C$，且 $W_t, W'_t$ 全部落在该同一 SCC $C$ 内：
+\begin{itemize}[leftmargin=1.8em]
+\item 若 $C$ 为平凡 SCC（内部无边），则 $W_t$ 与 $W'_t$ 均为空游走，$p_t = q_t$；
+\item 若 $C = C_{\alpha_t}$ 为非平凡 SCC，由凝聚图无环性，整条游走仅在此第 $t$ 区间内经过 $C_{\alpha_t}$，故 $g$ 的 $H_{\alpha_t}$ 分量 $h_{\alpha_t}$ 完全由 $W_t$（及 $W'_t$）贡献。若 $W_t$ 与 $W'_t$ 均非空，由 (c) 的分段还原律得两段 $Q$-乘积均为 $v_{p_t} h_{\alpha_t} u_{q_t}$；若其中一个（如 $W_t$）为空而 $W'_t$ 非空，则 $p_t = q_t$ 且 $h_{\alpha_t} = 1_{H_{\alpha_t}}$，此时 $W'_t$ 的 $Q$-乘积为 $v_{p_t} 1_{H_{\alpha_t}} u_{p_t} = v_{p_t} u_{p_t} = e_{p_t}$，而因 $W, W'$ 非空，必有 $s \ge 1$（从而 $p_t = r(n_t)$ 或 $p_t = \ell(n_{t+1})$），由 (a) 中 $n_t e_{p_t} = n_t$ 与 $e_{p_t} n_{t+1} = n_{t+1}$ 可知，在 $p_t$ 处插入或删去乘积为 $e_{p_t}$ 的段不改变总乘积。
+\end{itemize}
+逐段合并即得 $x_1 \cdots x_k = y_1 \cdots y_m$。因此映射 $\phi(i, g, j) = x_1 \cdots x_k$（对由 $i \to j$ 合法游走生成的 $(i, g, j) \in T \setminus \{0_S\}$）及 $\phi(0_S) = 0_Q$ 良定义且满射。与定理~\ref{thm:brandt-comb} 同理验证乘法相容性，$\phi: T \twoheadrightarrow Q$ 为满同态。
+\end{itemize}
+\end{proof}
+
+\section{0-1 Rees 矩阵半群类的除子刻画（Problem 1.2(2)）}
+
+设有限半群 $Q$ 含零元 $0_Q$，定义\textbf{有向非零乘积图} $D(Q) = (Q^\times, E)$，其顶点集为 $Q^\times = Q \setminus \{0_Q\}$，有向边定义为 $x \to y \iff xy \neq 0_Q$。若 $x_t x_{t+1} \neq 0_Q$ 对 $1 \le t < k$ 成立，称 $(x_1, \dots, x_k)$ 为 $D(Q)$ 中的一条\textbf{有向游走}（或合法乘积链；注意：此定义仅要求相邻元素乘积非零，允许总乘积 $x_1 \cdots x_k = 0_Q$）。
+
+\begin{theorem}[组合 0-1 Rees 半群除子刻画]\label{thm:rees-comb}
+有限半群 $Q \in \Dclass(\Rcomb)$ 当且仅当：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 若 $Q$ 无零元，则 $Q$ 为有限矩形带（$\forall x, y:\ x^2 = x \wedge xyx = x$）；
+\item 若 $Q$ 含零元 $0_Q$，则满足\textbf{端点一致律}：对 $D(Q)$ 中任意两条有向游走 $(x_1, \dots, x_k)$ 与 $(y_1, \dots, y_m)$：
+\begin{equation}\label{eq:endpoint}
+x_1 = y_1 \ \wedge\ x_k = y_m \ \Longrightarrow\ x_1 \cdots x_k = y_1 \cdots y_m.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{无零情形：} 若 $T \le \Mzero(1; I, \Lambda; P)$ 不含零元，则对任意 $(i_1, \lambda_1), (i_2, \lambda_2) \in T$ 均有 $P[\lambda_1, i_2] = 1$（否则乘积为零），从而 $(i_1, \lambda_1)^2 = (i_1, \lambda_1)$ 且 $(i_1, \lambda_1)(i_2, \lambda_2)(i_1, \lambda_1) = (i_1, \lambda_1)$，故 $T$ 及其同态像 $Q$ 均为有限矩形带；反之任意有限矩形带 $I \times \Lambda$ 同构于 $\Mzero(1; I, \Lambda; J_{I,\Lambda}) \setminus \{0_S\}$（$J_{I,\Lambda}$ 为全 $1$ 矩阵）。
+
+\textbf{含零必要性：} 设 $\phi: T \twoheadrightarrow Q$，$T \le \Mzero(1; I, \Lambda; P)$。取原像 $\tilde{x}_t = (i_{x_t}, \lambda_{x_t})$，由 $x_t x_{t+1} \neq 0_Q$ 得 $P[\lambda_{x_t}, i_{x_{t+1}}] = 1$，故 $\tilde{x}_1 \cdots \tilde{x}_k = (i_{x_1}, \lambda_{x_k})$ 仅依赖首尾原像，映下即得 \eqref{eq:endpoint}。
+
+\textbf{含零充分性：} 若 $Q^\times = \emptyset$，取 $I = \Lambda = \{\star\}$，$P[\star, \star] = 1$，$T = \{0_S\}$，结论平凡。下设 $Q^\times \neq \emptyset$，取 $I = \Lambda = Q^\times \cup \{\star\}$，在 $Q^\times \times Q^\times$ 子块上严格令 $P[a, b] = 1 \iff ab \neq 0_Q$，并置 $P[\star, \star] = 1$，当 $a Q^\times = \{0_Q\}$ 时置 $P[a, \star] = 1$，当 $Q^\times b = \{0_Q\}$ 时置 $P[\star, b] = 1$，其余位置为 $0$。虚拟行列 $\star$ 保证 $P$ 无全零行与全零列，故 $S = \Mzero(1; I, \Lambda; P) \in \Rcomb$。取子半群 $T = \langle \{0_S\} \cup \{(x, x) : x \in Q^\times\} \rangle \le S$。对任意 $(a, b) \in T \setminus \{0_S\}$，必存在 $D(Q)$ 中从 $a$ 到 $b$ 的有向游走 $(x_1, \dots, x_k)$（$x_1 = a, x_k = b$）使 $(x_1, x_1)\cdots(x_k, x_k) = (a, b)$，定义 $\phi(a, b) = x_1 \cdots x_k$、$\phi(0_S) = 0_Q$。由 \eqref{eq:endpoint} 知 $\phi$ 良定义且满射。对 $u = (a, b),\ v = (c, d) \in T \setminus \{0_S\}$（分别由 $x_1\cdots x_k$ 与 $y_1\cdots y_m$ 见证）：若 $P[b, c] = 1$，则 $x_k y_1 = bc \neq 0_Q$，$(x_1, \dots, x_k, y_1, \dots, y_m)$ 为 $a \to d$ 有向游走，故 $\phi(uv) = \phi(a, d) = x_1\cdots x_k y_1\cdots y_m = \phi(u)\phi(v)$；若 $P[b, c] = 0$，则 $uv = 0_S$ 且 $x_k y_1 = bc = 0_Q$，结合律给出 $\phi(u)\phi(v) = (x_1\cdots x_k)(y_1\cdots y_m) = 0_Q = \phi(uv)$。故 $\phi$ 为满同态。
+\end{proof}
+
+对于夹心矩阵 $P \in \{0, 1\}^{\Lambda \times I}$，定义其 \textbf{Graham--Houghton 二分图} $\GH(P)$ 为顶点集 $I \sqcup \Lambda$（不交并）、无向边集为 $\{\{\lambda, i\} : P[\lambda, i] = 1\}$ 的二分图 \cite{graham,houghton}，记 $\pi_0(\GH(P))$ 为其连通分支集合，$\kappa_P: I \sqcup \Lambda \to \pi_0(\GH(P))$ 为连通分支标号映射。在陈述一般 $0$-1 Rees 矩阵半群除子刻画之前，先独立建立以下结构引理以消除任何循环依赖：
+
+\begin{lemma}[非平凡 SCC 的 $0$-1 Rees 正则化引理]\label{lem:scc-rees}
+设有限含零半群 $Q$ 满足下述闭链正则律 \eqref{eq:c1} 与幂等生成核非周期律 \eqref{eq:c2}。则 $D(Q)$ 的每个非平凡强连通分量 $J_\alpha$（即至少含一条 $D(Q)$ 有向边的 SCC）并入 $0_Q$ 后皆闭合构成有限完全 $0$-单子半群 $J_\alpha^0 = J_\alpha \cup \{0_Q\}$，且存在有限群 $H_\alpha$、正则 $0$-1 矩阵 $P_\alpha \in \{0, 1_{H_\alpha}\}^{\Lambda_\alpha \times I_\alpha}$ 及固定 Rees 同构
+\[
+\theta_\alpha: J_\alpha^0 \xrightarrow{\;\sim\;} \Mzero(H_\alpha; I_\alpha, \Lambda_\alpha; P_\alpha), \qquad \theta_\alpha(x) = (m_r(x), h_x, m_c(x)) \quad (x \in J_\alpha).
+\]
+\end{lemma}
+
+\begin{proof}
+\textbf{第一步（局部单位元与乘法封闭性）：} 任取 $x \in J_\alpha$。由于 $J_\alpha$ 在 $D(Q)$ 中强连通且至少含一条有向边，必存在全在 $J_\alpha$ 内的闭游走 $(x_1, \dots, x_k)$ 使得 $x_1 = x$（若 $|J_\alpha|=1$ 则 $x^2 \neq 0_Q$，取 $k=1$；若 $|J_\alpha|\ge 2$ 则沿 $x \to z \to x$ 拼接得闭游走）。令 $w_L = x_1 \cdots x_k$ 及 $e_x = w_L^\omega$。由 \eqref{eq:c1} 得 $w_L \neq 0_Q$、$w_L^{\omega+1} = w_L$、$e_x x = e_x x_1 = x_1 = x$ 以及 $x_k e_x = x_k$。特别地，$e_x \neq 0_Q$（否则 $w_L = e_x w_L = 0_Q$）；又因 $e_x x = x \neq 0_Q$ 且 $x_k e_x = x_k \neq 0_Q$，在 $D(Q)$ 中存在有向边 $x_k \to e_x$ 与 $e_x \to x$，结合 $x \to \dots \to x_k$（在 $J_\alpha$ 内）即得 $e_x \in J_\alpha$。对称地，对循环移位闭游走 $(x_2, \dots, x_k, x_1)$ 令 $w_R = x_2 \cdots x_k x_1$ 与 $f_x = w_R^\omega$，得 $f_x \in J_\alpha$ 且 $x f_x = x$。
+
+现设 $x, y \in J_\alpha$ 且 $xy \neq 0_Q$。由 $e_x(xy) = (e_x x)y = xy \neq 0_Q$ 与 $(xy)f_y = x(yf_y) = xy \neq 0_Q$ 可知，$D(Q)$ 中存在有向边 $e_x \to xy$ 与 $xy \to f_y$；再由 $e_x, f_y \in J_\alpha$ 的强连通性拼接有向路径 $x \to \dots \to e_x \to xy \to f_y \to \dots \to x$，故 $xy \in J_\alpha$，从而 $J_\alpha^0 = J_\alpha \cup \{0_Q\}$ 对乘法封闭。
+
+\textbf{第二步（完全 $0$-单性）：} 任取 $a, b \in J_\alpha$。因 $J_\alpha$ 强连通且非平凡，存在全在 $J_\alpha$ 内的闭游走 $(y_1, \dots, y_q)$ 满足 $y_1 = b$ 且对某个 $1 \le p \le q$ 有 $y_p = a$（若 $b = a$，取 $p=1$ 及任意起止于 $a$ 的闭游走）。令 $w = y_1 \cdots y_q$，由 \eqref{eq:c1} 得 $w \neq 0_Q$ 且 $w^\omega b = b$。取整数 $N \ge 2$ 使 $w^\omega = w^N$（因 $w^\omega$ 幂等，$w^\omega = (w^\omega)^2$，故这样的 $N$ 总存在），并将 $w$ 写为 $w = u_0 a v_0$，其中 $u_0 = y_1 \cdots y_{p-1}$（$p=1$ 时为空字）且 $v_0 = y_{p+1} \cdots y_q$（$p=q$ 时为空字）。令 $u = u_0$（当 $p=1$ 时取 $u = e_a \in J_\alpha$，利用 $e_a a = a$）及 $v = v_0 w^{N-1} b$。由于 $J_\alpha^0$ 乘法封闭且 $b = w^N b = u a v \neq 0_Q$，必有 $u, v \in J_\alpha$ 且 $b \in J_\alpha a J_\alpha$。因此对一切 $a \in J_\alpha$ 均有 $J_\alpha^0 a J_\alpha^0 = J_\alpha^0$，又 $(J_\alpha^0)^2 \neq \{0_Q\}$，故有限半群 $J_\alpha^0$ 为完全 $0$-单半群。
+
+\textbf{第三步（显式生成林正则化与 $0$-1 夹心矩阵）：} 由 Rees 定理 \cite{howie}，存在有限群 $H_\alpha$、非空有限集 $I_\alpha, \Lambda_\alpha$ 与正则矩阵 $\tilde{P}_\alpha \in (H_\alpha \cup \{0\})^{\Lambda_\alpha \times I_\alpha}$ 使 $J_\alpha^0 \cong \Mzero(H_\alpha; I_\alpha, \Lambda_\alpha; \tilde{P}_\alpha)$。在二分图 $\GH(\tilde{P}_\alpha)$（边集 $E_\alpha = \{\{\lambda, i\} : \tilde{P}_\alpha[\lambda, i] \neq 0\}$）中取定一个生成林 $F_\alpha \subseteq E_\alpha$ \cite{graham,houghton}：在每个连通分支选定根顶点并赋缩放元为 $1_{H_\alpha}$，沿 $F_\alpha$ 广度优先遍历，按 $c_i = (r_\lambda \tilde{P}_\alpha[\lambda, i])^{-1}$（由父 $\lambda$ 访问子 $i$）与 $r_\lambda = (\tilde{P}_\alpha[\lambda, i] c_i)^{-1}$（由父 $i$ 访问子 $\lambda$）递推确定所有 $(r_\lambda)_{\lambda \in \Lambda_\alpha}$ 与 $(c_i)_{i \in I_\alpha}$。令 $P_\alpha[\lambda, i] = r_\lambda \tilde{P}_\alpha[\lambda, i] c_i$，则对一切 $\{\lambda, i\} \in F_\alpha$ 均有 $P_\alpha[\lambda, i] = 1_{H_\alpha}$，且显式映射 $\psi_\alpha(0) = 0$、$\psi_\alpha(i, g, \lambda) = (i, c_i^{-1} g r_\lambda^{-1}, \lambda)$ 给出同构 $\Mzero(H_\alpha; I_\alpha, \Lambda_\alpha; \tilde{P}_\alpha) \xrightarrow{\sim} \Mzero(H_\alpha; I_\alpha, \Lambda_\alpha; P_\alpha)$，合成得同构 $\theta_\alpha$。
+
+现任取非林边 $e_0 = \{\lambda_0, i_0\} \in E_\alpha \setminus F_\alpha$，记 $P_\alpha[\lambda_0, i_0] = g \in H_\alpha$。向 $F_\alpha$ 添加 $e_0$ 产生唯一偶长基本圈 $i_0 - \lambda_0 - i_1 - \lambda_1 - \dots - i_{m-1} - \lambda_{m-1} - i_0$（$m \ge 2$），其中除 $\{\lambda_0, i_0\}$ 外其余边均属 $F_\alpha$（即 $P_\alpha[\lambda_t, i_t] = 1_{H_\alpha}$ 对 $1 \le t \le m-1$ 成立，且 $P_\alpha[\lambda_t, i_{t+1}] = 1_{H_\alpha}$ 对 $0 \le t \le m-1$ 成立，下标模 $m$）。注意元素 $\varepsilon_{i_0,\lambda_0} = \theta_\alpha^{-1}(i_0, g^{-1}, \lambda_0)$ 与 $\varepsilon_{i_t,\lambda_t} = \theta_\alpha^{-1}(i_t, 1_{H_\alpha}, \lambda_t)$（$1 \le t \le m-1$）均为 $E(J_\alpha^0) \subseteq E(Q)$ 中的幂等元。计算它们的乘积 $u = \varepsilon_{i_0,\lambda_0} \varepsilon_{i_1,\lambda_1} \cdots \varepsilon_{i_{m-1},\lambda_{m-1}} \in \langle E(Q) \rangle$：
+\[
+\theta_\alpha(u) = (i_0, g^{-1}, \lambda_0)(i_1, 1_{H_\alpha}, \lambda_1)\cdots(i_{m-1}, 1_{H_\alpha}, \lambda_{m-1}) = (i_0, g^{-1}, \lambda_{m-1}),
+\]
+进而 $\theta_\alpha(u^2) = (i_0, g^{-1} P_\alpha[\lambda_{m-1}, i_0] g^{-1}, \lambda_{m-1}) = (i_0, g^{-2}, \lambda_{m-1})$ 且 $\theta_\alpha(u^3) = (i_0, g^{-3}, \lambda_{m-1})$。由 \eqref{eq:c2} 知 $u^2 = u^3$，故 $g^{-2} = g^{-3}$，即 $g = 1_{H_\alpha}$。因此 $P_\alpha \in \{0, 1_{H_\alpha}\}^{\Lambda_\alpha \times I_\alpha}$。
+\end{proof}
+
+在证明定理~\ref{thm:rees} 的条件 \eqref{eq:c3} 之前，先抽出两个关于自由积范式与 Graham--Houghton 交替路径的独立引理。注意到 $D(Q)$ 的顶点集按强连通性划分为非平凡 SCC 族 $\{J_\alpha\}_{\alpha \in \mathcal{A}}$ 与平凡 SCC 族 $\{\{n\} : n \in N_{\mathrm{nil}}\}$（每个 $n \in N_{\mathrm{nil}}$ 满足 $n^2 = 0_Q$，在 $D(Q)$ 中无自环），且 $D(Q)$ 的 SCC 凝聚图为有向无环图（DAG）：因此任意有向游走一旦离开某个 SCC，便永不再返回该 SCC；特别地，同一非平凡 SCC $J_\alpha$ 在游走中至多作为一段连续子游走出现一次，而每个元素 $n \in N_{\mathrm{nil}}$ 在游走中至多出现一次（但游走可直接从某非平凡 SCC $J_\alpha$ 经有向边 $x \to y$（$xy \neq 0_Q$）进入另一非平凡 SCC $J_\beta$，无需经过 $N_{\mathrm{nil}}$）。
+
+\begin{lemma}[自由积范式还原引理]\label{lem:normal-form}
+设有限含零半群 $Q$ 满足 \eqref{eq:c1} 与 \eqref{eq:c2}（从而引理~\ref{lem:scc-rees} 适用），并按定理~\ref{thm:rees} 的记号定义 $D(Q)$、$\Gamma_Q$、$\gamma$、$N_{\mathrm{nil}}$ 与 $\{J_\alpha\}_{\alpha \in \mathcal{A}}$。对 $D(Q)$ 中的有向游走 $W=(x_1,\dots,x_k)$，将相邻且同属一个 SCC 的元素合并，唯一分解为极大同 SCC 块序列
+\[
+W = C_1\, C_2\, \cdots\, C_L,
+\]
+其中各块 $C_j$ 所属的 SCC $S(C_j)$ 互不相同：
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item 若 $S(C_j) = \{n\}$ 为平凡 SCC（$n \in N_{\mathrm{nil}}$），则 $C_j = (n)$ 为单元素块，记其签名为符号 $(\mathrm{nil}, n)$；
+\item 若 $S(C_j) = J_\alpha$ 为非平凡 SCC，则 $C_j = (x_{p_j}, \dots, x_{q_j}) \subseteq J_\alpha$ 为非空连续段，记 $h_{C_j} = h_{x_{p_j}}\cdots h_{x_{q_j}}$，并称五元组
+\[
+\tau(C_j) = \bigl(\mathrm{act},\, \alpha,\, \kappa_\alpha(m_r(x_{p_j})),\, h_{C_j},\, \kappa_\alpha(m_c(x_{q_j}))\bigr)
+\]
+为 $C_j$ 的\textbf{边界-群数据}。若 $h_{C_j} = 1_{H_\alpha}$ 且 $\kappa_\alpha(m_r(x_{p_j})) = \kappa_\alpha(m_c(x_{q_j}))$，称 $C_j$ 为\textbf{非活跃块}（此时 $\gamma(C_j) = 1_{\Gamma_Q}$）；否则称 $C_j$ 为\textbf{活跃块}（此时 $\gamma(C_j) \neq 1_{\Gamma_Q}$）。
+\end{enumerate}
+在序列 $(C_1, \dots, C_L)$ 中删去全部\textbf{非活跃块}，将剩余的（活跃非平凡 SCC 块与 $N_{\mathrm{nil}}$ 单元素块）按原先后顺序映射为签名序列 $\sigma(W)$（活跃块记 $\tau(C_j)$，$N_{\mathrm{nil}}$ 块记 $(\mathrm{nil}, n)$），称为 $W$ 的\textbf{$\sigma$-范式}。则对 $D(Q)$ 中任意两条有向游走 $W=(x_1,\dots,x_k)$ 与 $W'=(y_1,\dots,y_m)$，有
+\[
+\gamma(x_1)\cdots\gamma(x_k)=\gamma(y_1)\cdots\gamma(y_m) \iff \sigma(W) = \sigma(W').
+\]
+\end{lemma}
+
+\begin{proof}
+记 $G_\alpha = H_\alpha \ast F_{\mathrm{tag},\alpha}$，则 $\Gamma_Q = (\ast_{\alpha \in \mathcal{A}} G_\alpha) \ast F(N_{\mathrm{nil}})$ 为自由积。
+
+\textbf{第一步（单块坍缩与活跃性判定）。} 若 $C_j = (x_p, \dots, x_q) \subseteq J_\alpha$，由 $x_s, x_{s+1} \in J_\alpha$ 且 $x_s x_{s+1} \neq 0_Q$，根据引理~\ref{lem:scc-rees} 的 $0$-1 表示有 $P_\alpha[m_c(x_s), m_r(x_{s+1})] = 1_{H_\alpha}$，故 $\kappa_\alpha(m_c(x_s)) = \kappa_\alpha(m_r(x_{s+1}))$。于是中间标记逐项抵消，整块乘积坍缩为
+\begin{equation}\label{eq:segment-collapse}
+\gamma(C_j) = \gamma(x_p)\cdots\gamma(x_q)
+= t_{\alpha,\kappa_\alpha(m_r(x_p))}\,(h_{x_p}\cdots h_{x_q})\,t_{\alpha,\kappa_\alpha(m_c(x_q))}^{-1} \in G_\alpha.
+\end{equation}
+在自由积 $G_\alpha = H_\alpha \ast F_{\mathrm{tag},\alpha}$ 中，$t_{\alpha,\kappa}$ 为 $F_{\mathrm{tag},\alpha}$ 的自由生成元：当 $h_{C_j} \neq 1_{H_\alpha}$ 时，\eqref{eq:segment-collapse} 是长度为 $3$ 的非空约化字；当 $h_{C_j} = 1_{H_\alpha}$ 且 $\kappa_1 := \kappa_\alpha(m_r(x_p)) \neq \kappa_2 := \kappa_\alpha(m_c(x_q))$ 时，\eqref{eq:segment-collapse} 等于非空约化字 $t_{\alpha,\kappa_1} t_{\alpha,\kappa_2}^{-1}$，它在 $F_{\mathrm{tag},\alpha}$ 中的字长为 $2$、作为 $G_\alpha$ 的自由积音节长度为 $1$；当 $h_{C_j} = 1_{H_\alpha}$ 且 $\kappa_1 = \kappa_2$ 时，\eqref{eq:segment-collapse} 等于 $1_{G_\alpha}$。因此 $\gamma(C_j) = 1_{\Gamma_Q}$ 当且仅当 $C_j$ 为非活跃块；且当 $C_j$ 活跃时，约化字 $\gamma(C_j) \in G_\alpha \setminus \{1\}$ 唯一还原 $\tau(C_j)$。
+
+\textbf{第二步（充分性 $\Leftarrow$）。} 若 $\sigma(W) = \sigma(W')$，则按游走先后顺序删去非活跃块（其 $\gamma$-积均为 $1_{\Gamma_Q}$）后，剩余各块的 $\gamma$-积在 $\Gamma_Q$ 中逐项相等，故 $\gamma(x_1)\cdots\gamma(x_k) = \gamma(y_1)\cdots\gamma(y_m)$。
+
+\textbf{第三步（必要性 $\Rightarrow$）。} 删去 $W$ 中的所有非活跃块后，设剩余块序列为 $D_1, \dots, D_M$。其中每个活跃非平凡 SCC 块 $D_r \subseteq J_{\alpha_r}$ 给出非平凡音节 $\gamma(D_r) \in G_{\alpha_r} \setminus \{1\}$，且因 $S(C_1), \dots, S(C_L)$ 互不相同，所有出现于活跃块的标号 $\alpha_r$ 两两互异；若 $D_r, \dots, D_{r+d-1}$ 为连续的 $N_{\mathrm{nil}}$ 单元素块 $(n_{i_1}), \dots, (n_{i_d})$（它们在 $W$ 中直接相邻或仅被非活跃块隔开），则合并为自由群 $F(N_{\mathrm{nil}})$ 中的元素 $k_{n_{i_1}}\cdots k_{n_{i_d}}$。由于凝聚图为 DAG，$n_{i_1}, \dots, n_{i_d} \in N_{\mathrm{nil}}$ 两两互异，故 $k_{n_{i_1}}\cdots k_{n_{i_d}} \neq 1$ 是 $F(N_{\mathrm{nil}})$ 中的非空约化字，且其约化字唯一还原有序序列 $(n_{i_1}, \dots, n_{i_d})$。
+
+合并相邻 $F(N_{\mathrm{nil}})$ 块后，所得音节序列 $s_1 s_2 \cdots s_\ell$ 中相邻音节必属不同自由因子（因活跃非平凡 SCC 互不相同，且所有连续 $F(N_{\mathrm{nil}})$ 块已合并），故 $s_1 \cdots s_\ell$ 是自由积 $\Gamma_Q$ 中的标准约化字。同理对 $W'$ 得到标准约化字 $s'_1 \cdots s'_{\ell'}$。由自由积约化字唯一性，$\gamma(W) = \gamma(W')$ 蕴含 $\ell = \ell'$、同序号音节属同一自由因子且 $s_i = s'_i$：每个 $G_\alpha$-音节唯一还原活跃块的 $\tau(D_r)$，每个 $F(N_{\mathrm{nil}})$-音节唯一还原有序序列 $((\mathrm{nil}, n_{i_1}), \dots, (\mathrm{nil}, n_{i_d}))$，且音节顺序保持完整先后次序。因此 $\sigma(W) = \sigma(W')$。
+\end{proof}
+
+\begin{lemma}[GH 交替路径夹逼引理]\label{lem:squeeze}
+设 $J_\alpha$ 为 $D(Q)$ 的非平凡 SCC，$\theta_\alpha(x)=(m_r(x),h_x,m_c(x))$ 与 $\kappa_\alpha$ 如引理~\ref{lem:scc-rees}，$P_\alpha$ 为其正则 $0$-1 夹心矩阵。设 $u=(i,h,\lambda) \in J_\alpha$（故 $i=m_r(u),\lambda=m_c(u)$），$i' \in I_\alpha$ 满足 $\kappa_\alpha(i')=\kappa_\alpha(i)$，$\lambda' \in \Lambda_\alpha$ 满足 $\kappa_\alpha(\lambda')=\kappa_\alpha(\lambda)$。则存在幂等元之积 $w_L,w_R \in \langle E(J_\alpha^0)\rangle \setminus \{0_Q\}$ 使
+\[
+w_L=(i',1_{H_\alpha},\mu),\qquad w_R=(\nu,1_{H_\alpha},\lambda') \quad (\mu \in \Lambda_\alpha,\ \nu \in I_\alpha),
+\]
+且
+\[
+w_Lu=(i',h,\lambda),\qquad uw_R=(i,h,\lambda'),\qquad w_Luw_R=(i',h,\lambda').
+\]
+若 $i'=i$ 可取 $w_L$ 为空积（即省略），若 $\lambda'=\lambda$ 可取 $w_R$ 为空积。特别地，若 $b = (i, 1_{H_\alpha}, \lambda) \in J_\alpha$ 满足 $\kappa_\alpha(i) = \kappa_\alpha(\lambda)$，则 $b$ 本身可表为 $E(J_\alpha^0)$ 中若干非零幂等元之积；上述所有幂等元之积的群坐标恒为 $1_{H_\alpha}$。
+\end{lemma}
+
+\begin{proof}
+\textbf{(i) $w_L$ 的构造。} 由 $P_\alpha$ 正则，行 $i$ 非全零，故存在 $\mu \in \Lambda_\alpha$ 使 $P_\alpha[\mu,i]=1$。于是 $\kappa_\alpha(\mu)=\kappa_\alpha(i)=\kappa_\alpha(i')$，即 $i'$ 与 $\mu$ 在二分图 $\GH(P_\alpha)$ 的同一连通分支内。取一条从 $i'$ 到 $\mu$ 的交替路径
+\[
+i'=i_0,\ \mu_1,\ i_1,\ \mu_2,\ \dots,\ i_{t-1},\ \mu_t=\mu,
+\]
+其中每条 $\{i_{s-1},\mu_s\}$ 与 $\{i_s,\mu_s\}$ 均为 $\GH(P_\alpha)$ 的边。对每条边取幂等元 $e_{i,\mu}=(i,1_{H_\alpha},\mu)$，并令
+\[
+w_L=e_{i_0,\mu_1}e_{i_1,\mu_2}\cdots e_{i_{t-1},\mu_t}.
+\]
+逐项相乘（利用 $P_\alpha[\mu_s,i_s]=1$ 保证相邻因子可乘）得 $w_L=(i_0,1_{H_\alpha},\mu_t)=(i',1_{H_\alpha},\mu)$。由 $P_\alpha[\mu,i]=1$ 得
+\[
+w_Lu=(i',1_{H_\alpha},\mu)(i,h,\lambda)=(i',h,\lambda).
+\]
+又 $w_L$ 是幂等元之积且各因子群坐标为 $1_{H_\alpha}$，故其群坐标为 $1_{H_\alpha}$，且 $w_L \neq 0_Q$。
+
+\textbf{(ii) $w_R$ 的构造。} 由 $P_\alpha$ 正则，列 $\lambda$ 非全零，故存在 $\nu \in I_\alpha$ 使 $P_\alpha[\lambda,\nu]=1$。于是 $\kappa_\alpha(\nu)=\kappa_\alpha(\lambda)=\kappa_\alpha(\lambda')$，即 $\nu$ 与 $\lambda'$ 在同一连通分支内。取一条从 $\nu$ 到 $\lambda'$ 的交替路径
+\[
+\nu=j_0,\ \mu'_1,\ j_1,\ \mu'_2,\ \dots,\ j_{s-1},\ \mu'_s=\lambda',
+\]
+并令
+\[
+w_R=e_{j_0,\mu'_1}e_{j_1,\mu'_2}\cdots e_{j_{s-1},\mu'_s}.
+\]
+逐项相乘得 $w_R=(j_0,1_{H_\alpha},\mu'_s)=(\nu,1_{H_\alpha},\lambda')$，其群坐标为 $1_{H_\alpha}$ 且 $w_R \neq 0_Q$。由 $P_\alpha[\lambda,\nu]=1$ 得
+\[
+uw_R=(i,h,\lambda)(\nu,1_{H_\alpha},\lambda')=(i,h,\lambda').
+\]
+
+\textbf{(iii) 合成与非活跃块表达。} 由 $P_\alpha[\lambda,\nu]=1$ 与 $P_\alpha[\mu,i]=1$，两次乘法均合法，故 $w_Luw_R=(i',h,\lambda')$。最后，若 $b = (i, 1_{H_\alpha}, \lambda) \in J_\alpha$ 且 $\kappa_\alpha(i) = \kappa_\alpha(\lambda)$，直接取从 $i$ 到 $\lambda$ 的交替路径 $i = i_0, \mu_1, \dots, i_{t-1}, \mu_t = \lambda$，即得 $b = e_{i_0,\mu_1} \cdots e_{i_{t-1},\mu_t} \in \langle E(J_\alpha^0)\rangle \setminus \{0_Q\}$。
+\end{proof}
+
+\begin{theorem}[一般 0-1 Rees 半群除子刻画]\label{thm:rees}
+有限半群 $Q \in \Dclass(\Rclass)$ 当且仅当：
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item 若 $Q$ 无零元，则 $Q$ 为有限矩形群（$\forall x, y:\ x^{\omega+1} = x \wedge x^\omega y^\omega x^\omega = x^\omega$）；
+\item 若 $Q$ 含零元 $0_Q$，则 $Q$ 同时满足以下三条：
+\begin{itemize}[leftmargin=2.2em]
+\item \textbf{(C1) 闭链正则与端点作用律：} 对 $D(Q)$ 中任意闭游走 $(x_1, \dots, x_k)$（即满足 $x_1 x_2 \neq 0_Q, \dots, x_{k-1}x_k \neq 0_Q$ 且 $x_k x_1 \neq 0_Q$），记 $w = x_1 \cdots x_k$，恒有
+\begin{equation}\label{eq:c1}
+w \neq 0_Q, \qquad w^{\omega+1} = w, \qquad e = w^\omega \text{ 满足 } ex_1 = x_1 \text{ 与 } x_k e = x_k.
+\end{equation}
+\item \textbf{(C2) 幂等生成核非周期律：} $\langle E(Q) \rangle$ 非周期，即
+\begin{equation}\label{eq:c2}
+\forall w \in \langle E(Q) \rangle,\quad w^2 = w^3.
+\end{equation}
+\item \textbf{(C3) 自由积范式一致律：} 依引理~\ref{lem:scc-rees} 为每个非平凡 SCC $J_\alpha$ 固定正则 $0$-1 Rees 表示 $\theta_\alpha(x) = (m_r(x), h_x, m_c(x))$，记 $\kappa_\alpha = \kappa_{P_\alpha}: I_\alpha \sqcup \Lambda_\alpha \to \pi_0(\GH(P_\alpha))$，令 $N_{\mathrm{nil}} = Q^\times \setminus \bigcup_\alpha J_\alpha$（每个 $n \in N_{\mathrm{nil}}$ 自成平凡 SCC）。定义群自由积
+\[
+\Gamma_Q = \Big(\mathop{\ast}_\alpha \big(H_\alpha \ast F_{\mathrm{tag},\alpha}\big)\Big) \ast F(N_{\mathrm{nil}}), \qquad
+\gamma(x) = t_{\alpha, \kappa_\alpha(m_r(x))}\, h_x\, t_{\alpha, \kappa_\alpha(m_c(x))}^{-1} \quad (x \in J_\alpha),
+\]
+并对 $x \in N_{\mathrm{nil}}$ 置 $\gamma(x) = k_x$。要求对 $D(Q)$ 中任意两条有向游走 $(x_1, \dots, x_k)$ 与 $(y_1, \dots, y_m)$（即相邻元素乘积均非 $0_Q$）：
+\begin{equation}\label{eq:c3}
+x_1 = y_1 \ \wedge\ x_k = y_m \ \wedge\ \gamma(x_1)\cdots\gamma(x_k) = \gamma(y_1)\cdots\gamma(y_m) \ \Longrightarrow\ x_1 \cdots x_k = y_1 \cdots y_m.
+\end{equation}
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{无零情形：} 若 $T \le \Mzero(G; I, \Lambda; P)$ 不含零元，则与定理~\ref{thm:rees-comb} 同理，$P$ 在 $T$ 涉及的行列子块上全为 $1_G$，故 $T \cong I_T \times G_T \times \Lambda_T$ 为有限矩形群，其同态像亦为有限矩形群；反之任意有限矩形群 $I \times G \times \Lambda$ 同构于 $\Mzero(G; I, \Lambda; J_{I,\Lambda}) \setminus \{0_S\}$。
+
+以下设 $Q$ 含零元 $0_Q$（若 $Q^\times = \emptyset$ 则结论平凡，下设 $Q^\times \neq \emptyset$）。
+
+\textbf{必要性：} 设存在有限半群 $S = \Mzero(G; I, \Lambda; P) \in \Rclass$、子半群 $T \le S$ 及满同态 $\phi: T \twoheadrightarrow Q$。在 $S$ 中，任意非零幂等元形如 $(i, 1_G, \lambda)$（$P[\lambda, i] = 1_G$），其群坐标恒为 $1_G$：
+\begin{itemize}[leftmargin=2.2em]
+\item \textbf{\eqref{eq:c1}：} 对闭游走 $(x_1, \dots, x_k)$，取原像 $\tilde{x}_s \in \phi^{-1}(x_s)$。由 $x_s x_{s+1} \neq 0_Q$ 及 $x_k x_1 \neq 0_Q$ 推得 $\tilde{x}_s \tilde{x}_{s+1} \neq 0_S$ 与 $\tilde{x}_k \tilde{x}_1 \neq 0_S$，故 $\tilde{w} = \tilde{x}_1 \cdots \tilde{x}_k = (i_1, g, \lambda_k)$ 满足 $P[\lambda_k, i_1] = 1_G$，从而 $\tilde{w}$ 落入有限极大子群 $H_{i_1, \lambda_k}$，其幂等幂 $\tilde{e} = \tilde{w}^\omega = (i_1, 1_G, \lambda_k)$ 满足 $\tilde{e}\tilde{x}_1 = \tilde{x}_1$ 且 $\tilde{x}_k \tilde{e} = \tilde{x}_k$；取 $\phi$-像即得 \eqref{eq:c1}。
+\item \textbf{\eqref{eq:c2}：} 由引理~\ref{lem:idempotent-lifting}，$\langle E(Q) \rangle$ 为 $\langle E(T) \rangle$ 的同态像。在 $\langle E(T) \rangle$ 中，任意非零元素均为若干 $(i_r, 1_G, \lambda_r)$ 之积，形如 $(i_1, 1_G, \lambda_k)$，其平方要么为自身（当 $P[\lambda_k, i_1] = 1_G$），要么为 $0_S$（当 $P[\lambda_k, i_1] = 0$），故恒满足 $\tilde{u}^2 = \tilde{u}^3$；映至 $Q$ 即得 $\forall w \in \langle E(Q) \rangle,\ w^2 = w^3$。
+\item \textbf{\eqref{eq:c3}：} 由已证的 \eqref{eq:c1} 与 \eqref{eq:c2}，引理~\ref{lem:scc-rees}、引理~\ref{lem:normal-form} 与引理~\ref{lem:squeeze} 均适用于 $Q$。设 $W=(x_1,\dots,x_k)$ 与 $W'=(y_1,\dots,y_m)$ 为 $D(Q)$ 中两条有向游走（$k, m \ge 1$），满足
+\[
+x_1=y_1,\qquad x_k=y_m,\qquad \gamma(x_1)\cdots\gamma(x_k)=\gamma(y_1)\cdots\gamma(y_m).
+\]
+由引理~\ref{lem:normal-form}，$\sigma(W) = \sigma(W')$。记二者共有的（非非活跃）骨架序列为 $E_1, \dots, E_\ell$（$\ell \ge 0$），其中每一项 $E_s$ 要么是共有的 $N_{\mathrm{nil}}$ 单元素 $(n_s)$，要么对应 $W$ 中的活跃块 $U_s \subseteq J_{\alpha_s}$ 与 $W'$ 中的活跃块 $V_s \subseteq J_{\alpha_s}$ 具有相同的边界-群数据 $\tau(U_s) = \tau(V_s)$。相邻骨架项之间（以及首尾两端）的间隙 $g \in \{0, \dots, \ell\}$ 分别由 $W$ 中零个或多个非活跃块 $I_{g,1}, \dots, I_{g,p_g}$ 与 $W'$ 中零个或多个非活跃块 $I'_{g,1}, \dots, I'_{g,q_g}$ 填满（特别地，当 $\ell = 0$ 时整条游走仅由第 $0$ 间隙的非活跃块组成）。
+
+\textbf{第一步（活跃块夹逼与非活跃块统一幂等分解）。} 对每个活跃骨架项 $s$，记 $u_s = \prod U_s \in J_{\alpha_s}$、$v_s = \prod V_s \in J_{\alpha_s}$。由 $\tau(U_s) = \tau(V_s)$ 得 $h_{u_s} = h_{v_s}$、$\kappa_{\alpha_s}(m_r(u_s)) = \kappa_{\alpha_s}(m_r(v_s))$ 且 $\kappa_{\alpha_s}(m_c(u_s)) = \kappa_{\alpha_s}(m_c(v_s))$。由引理~\ref{lem:squeeze}，存在幂等元之积 $w_{L,s}, w_{R,s} \in \langle E(J_{\alpha_s}^0) \rangle \setminus \{0_Q\}$ 使得
+\[
+v_s = w_{L,s}\, u_s\, w_{R,s},
+\]
+其中当 $m_r(u_s) = m_r(v_s)$（特别地，当 $U_s, V_s$ 分别为 $W, W'$ 的首块时，因 $x_1 = y_1$ 必有 $m_r(u_s) = m_r(v_s)$）省略 $w_{L,s}$；当 $m_c(u_s) = m_c(v_s)$（特别地，当 $U_s, V_s$ 分别为 $W, W'$ 的末块时，因 $x_k = y_m$ 必有 $m_c(u_s) = m_c(v_s)$）省略 $w_{R,s}$。此外，对\textbf{每一个}非活跃块 $I_{g,r} \subseteq J_\beta$（不区分首块、内部块或末块，即便整条游走由单个非活跃块构成亦然），其段积 $b_{g,r} = \prod I_{g,r} = (m_r(b_{g,r}), 1_{H_\beta}, m_c(b_{g,r}))$ 满足 $\kappa_\beta(m_r(b_{g,r})) = \kappa_\beta(m_c(b_{g,r}))$，由引理~\ref{lem:squeeze} 均统一表为 $E(J_\beta^0)$ 中若干非零幂等元之积 $b_{g,r} = d_{g,r,1} \cdots d_{g,r,c_{g,r}}$；对每个 $I'_{g,r}$ 亦统一表为非零幂等元之积 $b'_{g,r} = d'_{g,r,1} \cdots d'_{g,r,c'_{g,r}}$。这一替换保持与前后元素的非零乘积：在完全 $0$-单子半群 $J_\beta^0$ 中 $x_{p} \mathcal{R} b_{g,r} \mathcal{R} d_{g,r,1}$ 且 $x_{q} \mathcal{L} b_{g,r} \mathcal{L} d_{g,r,c_{g,r}}$，故把 $b_{g,r}$ 换成等值的幂等元串后，其与左邻、右邻的乘积非零性严格保持。
+
+\textbf{第二步（端点锚定与向 $T \le S$ 统一提升）。} 记公共首元 $z_L := x_1 = y_1$、公共末元 $z_R := x_k = y_m$，在 $T \le S$ 中各固定一个原像 $\tilde{z}_L = (i_0, g_0, \lambda_0) \in \phi^{-1}(z_L)$ 与 $\tilde{z}_R = (i_\infty, g_\infty, \lambda_\infty) \in \phi^{-1}(z_R)$，并对每个共有的 $N_{\mathrm{nil}}$ 元素 $n_s$ 取同一原像 $\tilde{n}_s \in \phi^{-1}(n_s)$（若 $n_s$ 同时为 $z_L$ 或 $z_R$，则直接取 $\tilde{z}_L$ 或 $\tilde{z}_R$）。为使 $W$ 与 $W'$ 的提升链即便在首尾为非活跃块时亦严格共享左 $I$-坐标 $i_0$ 与右 $\Lambda$-坐标 $\lambda_\infty$，按以下方式引入两端的幂等锚点：当 $z_L \in J_\beta$（或 $z_R \in J_{\beta'}$）时统一添加左/右锚点；若 $z_L \in N_{\mathrm{nil}}$（或 $z_R \in N_{\mathrm{nil}}$）则省略。该锚点无论首/末块是否非活跃均添加，因为 $e_L z_L = z_L$、$z_R e_R = z_R$，且 $\tilde{e}_L$ 的左 $I$-坐标为 $i_0$、$\tilde{e}_R$ 的右 $\Lambda$-坐标为 $\lambda_\infty$、两者 $G$-坐标均为 $1_G$。
+\begin{itemize}[leftmargin=1.8em]
+\item 若 $z_L \in J_\beta$（即首元落在某非平凡 SCC 中，涵盖所有以非活跃块开头的情形），由引理~\ref{lem:scc-rees} 第一步，存在全在 $J_\beta$ 内的闭游走 $(z_L, r_2, \dots, r_t)$ 使得 $e_L := (z_L r_2 \cdots r_t)^\omega \in E(J_\beta^0) \setminus \{0_Q\}$ 满足 $e_L z_L = z_L$（从而对任何以 $z_L$ 开头的乘积 $P$ 均有 $e_L P = P$）。取原像 $\tilde{r}_2, \dots, \tilde{r}_t \in T$，定义左锚点
+\[
+\tilde{e}_L := (\tilde{z}_L \tilde{r}_2 \cdots \tilde{r}_t)^\omega \in E(T).
+\]
+因 $\phi(\tilde{e}_L) = e_L \neq 0_Q$，必有 $\tilde{e}_L \neq 0_S$；又 $\tilde{z}_L \tilde{r}_2 \cdots \tilde{r}_t \neq 0_S$ 的左 $I$-坐标为 $i_0$，故其 $\omega$-幂 $\tilde{e}_L$ 在 $S$ 中形如 $(i_0, 1_G, \mu_L)$（左 $I$-坐标为 $i_0$，$G$-坐标为 $1_G$）。若 $z_L \in N_{\mathrm{nil}}$，则游走首块必为单点骨架项 $(n_1) = (z_L)$，无需添加 $\tilde{e}_L$（视为省略）。
+\item 对称地，若 $z_R \in J_{\beta'}$，由引理~\ref{lem:scc-rees} 第一步，存在全在 $J_{\beta'}$ 内的闭游走 $(s_1, \dots, s_{q-1}, z_R)$ 使得 $e_R := (s_1 \cdots s_{q-1} z_R)^\omega \in E(J_{\beta'}^0) \setminus \{0_Q\}$ 满足 $z_R e_R = z_R$（从而对任何以 $z_R$ 结尾的乘积 $P$ 均有 $P e_R = P$）。取原像 $\tilde{s}_1, \dots, \tilde{s}_{q-1} \in T$，定义右锚点
+\[
+\tilde{e}_R := (\tilde{s}_1 \cdots \tilde{s}_{q-1} \tilde{z}_R)^\omega \in E(T),
+\]
+其在 $S$ 中形如 $(\nu_R, 1_G, \lambda_\infty)$（右 $\Lambda$-坐标为 $\lambda_\infty$，$G$-坐标为 $1_G$）且 $\phi(\tilde{e}_R) = e_R$。若 $z_R \in N_{\mathrm{nil}}$，则游走末块必为单点骨架项 $(n_\ell) = (z_R)$，无需添加 $\tilde{e}_R$。
+\end{itemize}
+现将游走 $W$ 与 $W'$ 各自提升为 $T$ 中的乘积链 $\tilde{W}$ 与 $\tilde{W}'$（并在两端冠以所定义的锚点 $\tilde{e}_L, \tilde{e}_R$）：
+\begin{itemize}[leftmargin=1.8em]
+\item \textbf{提升链 $\tilde{W}$：} 将 $W$ 中的每个活跃块 $U_s$ 提升为 $\tilde{u}_s = \prod_{x \in U_s} \tilde{x} \in T$（其中若 $x = z_L$ 取 $\tilde{z}_L$，若 $x = z_R$ 取 $\tilde{z}_R$，其余取任意原像 $\tilde{x} \in \phi^{-1}(x)$）；共有 $N_{\mathrm{nil}}$ 项取 $\tilde{n}_s$；\textbf{所有}非活跃块 $I_{g,r}$（含首末非活跃块）统一提升为其引理~\ref{lem:squeeze} 幂等分解中各幂等元 $d_{g,r,l}$ 的幂等提升 $\tilde{d}_{g,r,l} \in E(T)$（由引理~\ref{lem:idempotent-lifting}，其在 $S$ 中 $G$-坐标为 $1_G$）之积 $\tilde{b}_{g,r} = \tilde{d}_{g,r,1} \cdots \tilde{d}_{g,r,c_{g,r}} \in T$（满足 $\phi(\tilde{b}_{g,r}) = b_{g,r}$ 且 $G$-坐标为 $1_G$）。
+\item \textbf{提升链 $\tilde{W}'$：} 将 $W'$ 中的每个活跃块 $V_s$ 替换为 $v_s = w_{L,s} u_s w_{R,s}$ 的提升 $\tilde{w}_{L,s}\, \tilde{u}_s\, \tilde{w}_{R,s} \in T$（其中 $\tilde{u}_s$ 与 $\tilde{W}$ 中所取完全相同，$\tilde{w}_{L,s}, \tilde{w}_{R,s}$ 为各幂等因子的幂等提升之积，$G$-坐标为 $1_G$）；共有 $N_{\mathrm{nil}}$ 项取同一 $\tilde{n}_s$；\textbf{所有}非活跃块 $I'_{g,r}$ 统一提升为上述幂等提升之积 $\tilde{b}'_{g,r} \in T$（满足 $\phi(\tilde{b}'_{g,r}) = b'_{g,r}$ 且 $G$-坐标为 $1_G$）。
+\end{itemize}
+
+\textbf{第三步（在 $S$ 中合并相等）。} 在 $\tilde{W}$ 与 $\tilde{W}'$ 中，任意相邻两项的 $\phi$-像均是 $Q$ 中的非零乘积。理由如下：在完全 $0$-单子半群 $J_\alpha^0 \cong \Mzero(H_\alpha; I_\alpha, \Lambda_\alpha; P_\alpha)$ 中，同 $I$-标号的元素相互 $\mathcal{R}$-相关（可相互左乘表出），同 $\Lambda$-标号的元素相互 $\mathcal{L}$-相关（可相互右乘表出）；而引理~\ref{lem:squeeze} 给出的幂等分解 $d_{g,r,1}\cdots d_{g,r,c_{g,r}}$ 与夹逼链 $w_{L,s}, w_{R,s}$ 都保持边界坐标：$m_r(d_{g,r,1}) = m_r(b_{g,r})$、$m_c(d_{g,r,c_{g,r}}) = m_c(b_{g,r})$、$m_r(w_{L,s}) = m_r(v_s)$、$m_c(w_{R,s}) = m_c(v_s)$，两端的锚点又分别满足 $e_L x_1 = x_1$、$x_k e_R = x_k$。因此若某个相邻乘积（如 $e_L d_{0,1,1}$、$d_{g,r,c_{g,r}} d_{g,r+1,1}$ 或 $w_{R,s} w_{L,s+1}$）在 $Q$ 中为零，则把两侧因子沿 $\mathcal{R}$-或 $\mathcal{L}$-关系换回原来的 $x_1$、$b_{g,r}$、$v_s$，即可推出原游走中对应的相邻乘积为零，与 $D(Q)$ 中有向游走的定义矛盾；由 $\phi(\tilde{a}\tilde{b}) = ab \neq 0_Q \implies \tilde{a}\tilde{b} \neq 0_S$ 可知，$\tilde{W}$ 与 $\tilde{W}'$ 中所有相邻项在 $S = \Mzero(G; I, \Lambda; P)$ 中的夹心矩阵项 $P[\lambda_r, i_{r+1}]$ 均为 $1_G$。因此两条提升链的总乘积在 $S$ 中均非零，且左 $I$-坐标均为 $i_0$（来自 $\tilde{e}_L$ 或 $\tilde{n}_1 = \tilde{z}_L$）、右 $\Lambda$-坐标均为 $\lambda_\infty$（来自 $\tilde{e}_R$ 或 $\tilde{n}_\ell = \tilde{z}_R$），即
+\[
+\tilde{W} = (i_0,\, G_{\tilde{W}},\, \lambda_\infty), \qquad \tilde{W}' = (i_0,\, G_{\tilde{W}'},\, \lambda_\infty).
+\]
+在群 $G$ 中计算 $G_{\tilde{W}}$ 与 $G_{\tilde{W}'}$：两端锚点 $\tilde{e}_L, \tilde{e}_R$、所有非活跃块提升 $\tilde{b}_{g,r}, \tilde{b}'_{g,r}$ 与所有夹逼链提升 $\tilde{w}_{L,s}, \tilde{w}_{R,s}$ 的 $G$-坐标均等于单位元 $1_G$，而在 $\tilde{W}$ 与 $\tilde{W}'$ 中其余因子——即活跃块提升 $\tilde{u}_1, \dots, \tilde{u}_d$ 与共有 $N_{\mathrm{nil}}$ 提升 $\tilde{n}_1, \dots, \tilde{n}_r$——完全相同且出现顺序一致，故 $G_{\tilde{W}} = G_{\tilde{W}'}$。于是 $\tilde{W} = \tilde{W}'$ in $T \le S$。两边作用 $\phi$，并利用 $\phi(\tilde{W}) = (e_L) x_1 \cdots x_k (e_R) = x_1 \cdots x_k$ 与 $\phi(\tilde{W}') = (e_L) y_1 \cdots y_m (e_R) = y_1 \cdots y_m$，即得
+\[
+x_1 \cdots x_k = \phi(\tilde{W}) = \phi(\tilde{W}') = y_1 \cdots y_m,
+\]
+即 \eqref{eq:c3} 成立。
+\end{itemize}
+
+\textbf{充分性：} 沿用定理~\ref{thm:rees-comb} 的含虚拟行列 $\star$ 的正则 $0$-1 矩阵 $P$（在 $Q^\times \times Q^\times$ 子块上满足 $P[a, b] = 1_{\Gdet} \iff ab \neq 0_Q$）。利用第~\ref{sec:explicit-group}节引理~\ref{lem:f2-alg} 与引理~\ref{lem:nil-group} 构建显式有限群
+\[
+\Gdet = \Big(\prod_\alpha U_\alpha\Big) \times \Unil,
+\]
+其中对每个非平凡 SCC $\alpha$，$U_\alpha = H_\alpha(1 + \Jalpha) \le (\mathbb{F}_2[H_\alpha \ast F_{\mathrm{tag},\alpha}]/\Jalpha^3)^\times$ 为有限群；$\Unil = 1 + \mnil$ 为针对 $N_{\mathrm{nil}}$ 合法子序列集合 $\Pnil(Q)$ 的有限 $2$-群。将 $x \in Q^\times$ 编码为 $g(x) = (\dots, u_\alpha(x), \dots) \times u_{\mathrm{nil}}(x) \in \Gdet$（若 $x \in J_\alpha$，则 $u_\alpha(x) = (1 + Y_{\alpha, \kappa_\alpha(m_r(x))}) h_x (1 + Y_{\alpha, \kappa_\alpha(m_c(x))} + Y_{\alpha, \kappa_\alpha(m_c(x))}^2)$ 其余分量为 $1$；若 $x = n \in N_{\mathrm{nil}}$，则 $u_{\mathrm{nil}}(x) = 1 + \bar{X}_n$ 其余分量为 $1$）。
+
+\textbf{单射性的逐块还原证明。} 设 $W=(x_1,\dots,x_k)$ 与 $W'=(y_1,\dots,y_m)$ 为 $D(Q)$ 中两条有向游走，且
+\[
+g(x_1)\cdots g(x_k)=g(y_1)\cdots g(y_m)\in\Gdet.
+\]
+首先，由引理~\ref{lem:nil-group}，取 $g$-积的 $\Unil$ 分量的唯一最高次项，唯一还原 $W$ 所经过的全部 $N_{\mathrm{nil}}$ 元素序列 $((\mathrm{nil}, n_1), \dots, (\mathrm{nil}, n_r))$；等式两边该分量相同，故 $W$ 与 $W'$ 经过完全相同的 $N_{\mathrm{nil}}$ 元素序列。其次，对每个非平凡 SCC $\alpha \in \mathcal{A}$，由 $D(Q)$ 的 SCC 凝聚图为 DAG，整条游走 $W$ 至多以一段连续块 $C_\alpha \subseteq J_\alpha$（可能为空）经过 $J_\alpha$，故 $g$-积的 $U_\alpha$ 分量恰为 $\prod_{x \in C_\alpha} u_\alpha(x)$（空积为 $1_{U_\alpha}$）。由引理~\ref{lem:f2-alg}(ii)，该分量等于 $1_{U_\alpha}$ 当且仅当 $C_\alpha$ 为空或非活跃；当 $C_\alpha$ 活跃时，该分量在 $U_\alpha$ 中忠实还原其边界-群数据 $\tau(C_\alpha)$。因此 $W$ 与 $W'$ 具有完全相同的活跃非平凡 SCC 集合 $\{\alpha_1, \dots, \alpha_d\}$（且对应块具有相同的 $\tau$-数据）与完全相同的 $N_{\mathrm{nil}}$ 元素集合 $\{n_1, \dots, n_r\}$。最后，在 $D(Q)$ 的 SCC 凝聚 DAG 中，任意两两不同的 SCC 之间至多存在单向可达路径（若 $C$ 在某条游走中先于 $C'$ 出现，则凝聚 DAG 中存在从 $C$ 到 $C'$ 的有向路径，故任何其他游走均不可能让 $C'$ 先于 $C$ 出现），因此这 $d + r$ 个互异 SCC 在 $W$ 与 $W'$ 中的先后交错顺序完全由凝聚 DAG 的可达性偏序唯一锁定。从而 $\sigma(W) = \sigma(W')$。由引理~\ref{lem:normal-form} 得 $\gamma(x_1)\cdots\gamma(x_k) = \gamma(y_1)\cdots\gamma(y_m)$；再由条件 \eqref{eq:c3} 得 $x_1\cdots x_k = y_1\cdots y_m$。故 $g$ 对有向游走的乘积单射。
+
+最后，在 $S = \Mzero(\Gdet; I, \Lambda; P) \in \Rclass$ 中取由 $\{(x, g(x), x) : x \in Q^\times\} \cup \{0_S\}$ 生成的有限子半群 $T$（虚拟行列 $\star$ 永不出现在 $T$ 的元素坐标中）。定义映射 $\phi: T \to Q$ 为 $\phi(0_S) = 0_Q$ 及 $\phi((x_1, g(x_1)\cdots g(x_k), x_k)) = x_1 \cdots x_k$（其中 $P[x_s, x_{s+1}] = 1_{\Gdet}$ 保证 $(x_1, \dots, x_k)$ 为 $D(Q)$ 中有向游走）。由 $g$ 的上述单射性与 \eqref{eq:c3}，$\phi$ 良定义且满射；对 $a = (x_1, \dots, x_k)$ 与 $b = (y_1, \dots, y_m)$ 对应的 $T$ 中非零元，当 $P[x_k, y_1] = 1_{\Gdet}$ 时 $\phi(ab) = (x_1\cdots x_k)(y_1\cdots y_m) = \phi(a)\phi(b)$，当 $P[x_k, y_1] = 0$ 时 $x_k y_1 = 0_Q$ 故 $\phi(ab) = \phi(0_S) = 0_Q = \phi(a)\phi(b)$。因此 $\phi: T \twoheadrightarrow Q$ 为满同态，$Q \in \Dclass(\Rclass)$。
+\end{proof}
+
+\section{正全称 $(\omega)$-公式公理模式}\label{sec:axioms}
+
+\begin{definition}[正全称 $(\omega)$-公式与有限见证模式]\label{def:witness}
+一阶签名 $\mathcal{L}_\omega = \{\cdot, {^\omega}\}$ 上的\textbf{正全称 $(\omega)$-公式}是由原子公式 $u = v$（$u, v$ 为 $\mathcal{L}_\omega$-项）仅通过联结词 $\wedge, \vee$ 与全称量词 $\forall$ 递归生成的闭公式（不含否定 $\neg$ 与存在量词 $\exists$）。一个\textbf{有限见证模式} $\mathcal{W} = (V_{\mathcal{W}}, \mathcal{U}_{\mathcal{W}}, \mathcal{E}_{\mathcal{W}})$ 由以下三部分组成：
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item 有限对象变元表 $V_{\mathcal{W}} = (v_1, \dots, v_N)$（$N \ge 1$）；
+\item 有限前提项表 $\mathcal{U}_{\mathcal{W}} = (u_1(\mathbf{v}), \dots, u_r(\mathbf{v}))$（$r \ge 0$），表示非零前提 $u_a(\mathbf{v}) \neq 0_Q$；
+\item 有限等式表 $\mathcal{E}_{\mathcal{W}} = (p_1(\mathbf{v}) = q_1(\mathbf{v}), \dots, p_s(\mathbf{v}) = q_s(\mathbf{v}))$（$s \ge 1$）。
+\end{enumerate}
+由 $\mathcal{W}$ 诱导的闭正全称 $(\omega)$-句子定义为（其中 $Z(u, t)$ 见定义~\ref{def:zero-pred}）：
+\begin{equation}\label{eq:witness-sentence}
+\Phi_{\mathcal{W}} \equiv \forall v_1, \dots, v_N, t_1, \dots, t_r,\quad \Big(\bigvee_{a=1}^r Z(u_a(\mathbf{v}), t_a)\Big) \vee \Big(\bigwedge_{b=1}^s p_b(\mathbf{v}) = q_b(\mathbf{v})\Big).
+\end{equation}
+\end{definition}
+
+以下四族确定且递归可枚举的正全称 $(\omega)$-公理模式分别刻画四类除子：
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.4em]
+\item \textbf{$\Dclass(\Bcomb)$ 公理模式 $\Sigma(\Bcomb)$：} 由基底公式
+\begin{equation}\label{eq:ax-bcomb}
+\forall x, y, t_1, t_2, t_3,\quad Z(x^2, t_1) \vee Z(y^2, t_2) \vee Z(xy, t_3) \vee (x = y)
+\end{equation}
+联合全体二分路径一致性见证模式 $\mathcal{W}$ 的句子 $\Phi_{\mathcal{W}}$ 构成。具体地，对任意游走长度 $k, m \ge 1$：两条游走的内部相邻位置（$W$ 侧 $r(x_s) = \ell(x_{s+1})$，$1 \le s \le k-1$；$W'$ 侧 $r(y_s) = \ell(y_{s+1})$，$1 \le s \le m-1$，共 $k+m-2$ 处）各配一条奇数步交错链，步数为 $2p_c + 1 \ge 1$（$p_c \ge 0$：$p_c = 0$ 时无链变元，前提为 $x_s x_{s+1}$ 或 $y_s y_{s+1}$；$p_c \ge 1$ 时含 $p_c$ 个 $u_{c,r}$ 与 $p_c$ 个 $v_{c,r}$）。左端 $\ell(x_1) = \ell(y_1)$ 与右端 $r(x_k) = r(y_m)$ 彼此独立地各从两种互斥模式中择一：
+\begin{itemize}[leftmargin=1.6em]
+\item \textbf{合并模式}：$x_1 \equiv y_1$（左端）或 $x_k \equiv y_m$（右端）由变元合并实现，不另设独立变元 $y_1$ 或 $y_m$；
+\item \textbf{独立偶链模式}：保留独立变元 $y_1$（左端）或 $y_m$（右端），分别以步数 $2p_0 \ge 2$（$p_0 \ge 1$）的偶交错链 $L_{x_1} \sim R_{u_{0,1}} \sim L_{v_{0,1}} \sim \cdots \sim R_{u_{0,p_0}} \sim L_{y_1}$（含 $p_0$ 个 $u$ 与 $p_0 - 1$ 个 $v$）或步数 $2p_\infty \ge 2$（$p_\infty \ge 1$）的偶交错链 $R_{x_k} \sim L_{v_{\infty,1}} \sim R_{u_{\infty,1}} \sim \cdots \sim L_{v_{\infty,p_\infty}} \sim R_{y_m}$（含 $p_\infty - 1$ 个 $u$ 与 $p_\infty$ 个 $v$）连接（注意若 $m = 1$ 且两端均取偶链模式，则 $y_1$ 与 $y_m$ 为同一变元）。
+\end{itemize}
+综上，任一实例的链总数为 $(k+m-2)+2 = k+m$。
+\begin{itemize}[leftmargin=1.8em]
+\item $V_{\mathcal{W}}$ 包含游走变元 $x_1, \dots, x_k$、内部变元 $y_2, \dots, y_{m-1}$（当 $m \ge 3$ 时）、独立偶链模式下的端点变元 $y_1$ 与/或 $y_m$，以及各链的链变元 $u_{c,r}, v_{c,r}$；
+\item $\mathcal{U}_{\mathcal{W}}$ 由各链的相邻乘积组成：奇链为 $x_s x_{s+1}$（$p_c = 0$）或 $x_s v_{c,1}, \allowbreak u_{c,1} v_{c,1}, \allowbreak u_{c,1} v_{c,2}, \allowbreak \dots, \allowbreak u_{c,p_c} v_{c,p_c}, \allowbreak u_{c,p_c} x_{s+1}$（$p_c \ge 1$，$W'$ 侧同理）；左端偶链为 $u_{0,1} x_1, \allowbreak u_{0,1} v_{0,1}, \allowbreak \dots, \allowbreak u_{0,p_0} y_1$；右端偶链为 $x_k v_{\infty,1}, \allowbreak u_{\infty,1} v_{\infty,1}, \allowbreak \dots, \allowbreak y_m v_{\infty,p_\infty}$；
+\item $\mathcal{E}_{\mathcal{W}} = (x_1 \cdots x_k = y_1 \cdots y_m)$（合并模式下将对应 $y_1$ 替换为 $x_1$、$y_m$ 替换为 $x_k$）。
+\end{itemize}
+
+\item \textbf{$\Dclass(\Bclass)$ 公理模式 $\Sigma(\Bclass)$：} 由基底公式
+\begin{equation}\label{eq:ax-b}
+\forall x, y, t_1, t_2, t_3,\quad Z(x^\omega, t_1) \vee Z(y^\omega, t_2) \vee Z(x^\omega y^\omega, t_3) \vee (x^{\omega+1} = x \wedge x^\omega = y^\omega)
+\end{equation}
+联合全体 DCR 见证模式 $\mathcal{W}$ 的句子 $\Psi_{\mathcal{W}}$ 构成（总计 $k + 2$ 条等价链）。具体地，对任意闭游走长度 $k \ge 1$，设 $w = x_1 \cdots x_k$，总计 $k+2$ 条等价链包括：
+\begin{enumerate}[label=(\roman*),leftmargin=1.6em]
+\item 闭游走内部 $k-1$ 个相邻条件 $r(x_s) = \ell(x_{s+1})$（$1 \le s \le k-1$）及首尾闭合条件 $r(x_k) = \ell(x_1)$（记作 $s = k$，约定 $x_{k+1} = x_1$）各自对应的奇数步交错链，步数为 $2p_s + 1 \ge 1$（$p_s \ge 0$；当 $p_s = 0$ 时为直接步 $R_{x_s} \sim L_{x_{s+1}}$，无链变元；当 $p_s \ge 1$ 时为 $R_{x_s} \sim L_{v_{s,1}} \sim R_{u_{s,1}} \sim \cdots \sim R_{u_{s,p_s}} \sim L_{x_{s+1}}$）；
+\item 端点同侧条件 $\ell(x) = \ell(x_1)$（同属 $V_L$）与 $r(y) = r(x_k)$（同属 $V_R$）各自要么链长为 $0$（由变元合并 $x \equiv x_1$、$y \equiv x_k$ 实现，不另设独立变元 $x, y$），要么由步数为 $2p_L \ge 2$、$2p_R \ge 2$ 的偶数步交错链连接。
+\end{enumerate}
+\begin{itemize}[leftmargin=1.8em]
+\item $V_{\mathcal{W}}$ 包含 $x_1, \dots, x_k$、独立设置时的 $x$ 与/或 $y$，以及各链的链变元 $u_{c,r}, v_{c,r}$；
+\item $\mathcal{U}_{\mathcal{W}}$ 包含 $x_1$（当 $k = 1$ 时）、独立设置时的 $x$ 与/或 $y$，以及所有链（含内部 $k-1$ 条奇链、闭合奇链及端点偶链）的相邻乘积；
+\item $\mathcal{E}_{\mathcal{W}} = (w^{\omega+1} = w,\ w^\omega x_1 = x_1,\ x_k w^\omega = x_k,\ w^\omega x = x,\ y w^\omega = y)$（当 $x \equiv x_1$ 或 $y \equiv x_k$ 时，相应重复等式合并省略）。
+\end{itemize}
+
+\item \textbf{$\Dclass(\Rcomb)$ 公理模式 $\Sigma(\Rcomb)$：} 由基底公式
+\begin{equation}\label{eq:ax-rcomb}
+\forall x, y, t_1, t_2, t_3,\quad Z(x^2, t_1) \vee Z(y^2, t_2) \vee Z(xyx, t_3) \vee (x^2 = x \wedge xyx = x)
+\end{equation}
+联合一切 $k, m \ge 1$ 的端点一致公式 $\Theta_{k,m}$ 构成：
+\begin{itemize}[leftmargin=1.8em]
+\item 当 $k = 1, m \ge 2$ 时（$m = 1, k \ge 2$ 对称；$k = m = 1$ 为重言式，可省略），首末合并为单变元 $u$，令 $(b_1, \dots, b_m) = (u, y_2, \dots, y_{m-1}, u)$：
+\[
+\Theta_{1,m}:\quad \forall u, y_2, \dots, y_{m-1}, s_1, \dots, s_{m-1},\quad \bigvee_{j=1}^{m-1} Z(b_j b_{j+1}, s_j) \vee (u = b_1 \cdots b_m);
+\]
+\item 当 $k, m \ge 2$ 时，记 $(a_1, \dots, a_k) = (u, x_2, \dots, x_{k-1}, v)$ 与 $(b_1, \dots, b_m) = (u, y_2, \dots, y_{m-1}, v)$：
+\begin{equation}\label{eq:ax-theta}
+\begin{aligned}
+\Theta_{k,m}:\quad & \forall u, v, x_2, \dots, x_{k-1}, y_2, \dots, y_{m-1}, t_1, \dots, t_{k-1}, s_1, \dots, s_{m-1},\\
+& \bigvee_{r=1}^{k-1} Z(a_r a_{r+1}, t_r) \vee \bigvee_{j=1}^{m-1} Z(b_j b_{j+1}, s_j) \vee (a_1 \cdots a_k = b_1 \cdots b_m).
+\end{aligned}
+\end{equation}
+\end{itemize}
+
+\item \textbf{$\Dclass(\Rclass)$ 公理模式 $\Sigma(\Rclass)$：} 由基底公式
+\begin{equation}\label{eq:ax-r}
+\forall x, y, t_1, t_2, t_3,\quad Z(x^\omega, t_1) \vee Z(y^\omega, t_2) \vee Z(x^\omega y^\omega x^\omega, t_3) \vee (x^{\omega+1} = x \wedge x^\omega y^\omega x^\omega = x^\omega)
+\end{equation}
+联合以下三族句子共同构成：
+\begin{itemize}[leftmargin=2.2em]
+\item \textbf{(C1) 闭链正则族：} 对每个 $k \ge 1$，记 $w = x_1 \cdots x_k$（并令 $x_{k+1} = x_1$）：
+\[
+\begin{aligned}
+& \forall x_1, \dots, x_k, t_0, \dots, t_k,\\
+& Z(x_1, t_0) \vee \bigvee_{r=1}^k Z(x_r x_{r+1}, t_r) \vee \big(w^{\omega+1} = w \wedge w^\omega x_1 = x_1 \wedge x_k w^\omega = x_k\big).
+\end{aligned}
+\]
+\item \textbf{(C2) 幂等生成核非周期族：} 对每个 $k \ge 1$：
+\[
+\forall x_1, \dots, x_k, t_1, \dots, t_k,\quad \bigvee_{j=1}^k Z(x_j^\omega, t_j) \vee \big((x_1^\omega \cdots x_k^\omega)^2 = (x_1^\omega \cdots x_k^\omega)^3\big).
+\]
+\item \textbf{(C3) 骨架代换族：} 参数为两条 $D(Q)$ 有向游走 $W=(x_1,\dots,x_k)$ 与 $W'=(y_1,\dots,y_m)$ 的公共骨架。结论只在 $x_1=y_1$、$x_k=y_m$ 时使用，故首、末元素由\textbf{变元合并}实现：两条骨架游走共用首元变元 $x_1$ 与末元变元 $x_k$，结论中不再出现 $x_1=y_1$、$x_k=y_m$ 之类的等式。骨架含 $\ell \ge 0$ 个骨架项 $E_1,\dots,E_\ell$，每项或为公共单点变元 $z_s$，或为活跃段 $(U_s,V_s)$（$U_s$ 在 $W$ 中占下标区间 $[p_s,q_s]$，其内部变元 $x_{p_s},\dots,x_{q_s}$ 由两条游走共用）；骨架项之间（含首尾两端）有 $\ell+1$ 个间隙 $\Gamma_0,\dots,\Gamma_\ell$，其中 $\Gamma_g$ 在 $W$ 侧分解为 $\nu_g$ 个非活跃块 $I_{g,1},\dots,I_{g,\nu_g}$、在 $W'$ 侧分解为 $\nu'_g$ 个非活跃块 $I'_{g,1},\dots,I'_{g,\nu'_g}$（$\nu_g,\nu'_g \ge 0$；当 $\ell = 0$ 时要求 $\nu_0,\nu'_0 \ge 1$）。每个非活跃块配幂等分解长度 $c_{g,r} \ge 1$ 与 $c'_{g,r} \ge 1$；每个活跃段配左右夹逼长度 $a_s,b_s \ge 0$。端点参数分两种情形：左端若 $x_1 \in J_\beta$（非平凡 SCC），则配闭游走 $(x_1,r_2,\dots,r_t)$ 并置 $e_L = (x_1r_2\cdots r_t)^\omega$，此时 $\nu_0,\nu'_0$ 可任意（含 $0$）；若 $x_1 \in N_{\mathrm{nil}}$，则不设 $e_L$，并要求 $\nu_0 = \nu'_0 = 0$、$E_1 = x_1$。右端对称：$x_k \in J_{\beta'}$ 时配闭游走 $(s_1,\dots,s_\sigma,x_k)$ 并置 $e_R = (s_1\cdots s_\sigma x_k)^\omega$；$x_k \in N_{\mathrm{nil}}$ 时不设 $e_R$，并要求 $\nu_\ell = \nu'_\ell = 0$、$E_\ell = x_k$。固定构造规范见证模式 $\mathcal{W} = (V_{\mathcal{W}}, \mathcal{U}_{\mathcal{W}}, \mathcal{E}_{\mathcal{W}})$：
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+\item \textbf{对象变元表 $V_{\mathcal{W}}$：} 由骨架变元（公共单点 $z_s$、活跃段变元 $x_{p_s}, \allowbreak \dots, \allowbreak x_{q_s}$、首末变元 $x_1, \allowbreak x_k$、锚点变元 $r_2, \allowbreak \dots, \allowbreak r_t$ 与 $s_1, \allowbreak \dots, \allowbreak s_\sigma$）、夹逼变元 $f_{s,1}, \allowbreak \dots, \allowbreak f_{s,a_s}$ 与 $g_{s,1}, \allowbreak \dots, \allowbreak g_{s,b_s}$、非活跃变元 $h_{g,r,1}, \allowbreak \dots, \allowbreak h_{g,r,c_{g,r}}$ 与 $h'_{g,r,1}, \allowbreak \dots, \allowbreak h'_{g,r,c'_{g,r}}$ 组成；特别地，其中不出现第二套游走变元 $y_1,\dots,y_m$。当 $k = 1$（$x_1$ 与 $x_k$ 重合）、$x_1 \in N_{\mathrm{nil}}$（$E_1 = z_1$ 与 $x_1$ 重合）或 $\nu_0 = 0$ 且 $E_1$ 为活跃段（$x_{p_1}$ 与 $x_1$ 重合）等退化情形出现时，指向骨架同一位置的各角色变元在 $V_{\mathcal{W}}$ 中视为同一变元，不重复列出。
+\item \textbf{两个骨架乘积：} 记 $w_{g,r} = h_{g,r,1}^\omega \cdots h_{g,r,c_{g,r}}^\omega$、$w'_{g,r} = (h'_{g,r,1})^\omega \cdots (h'_{g,r,c'_{g,r}})^\omega$、$w_{L,s} = f_{s,1}^\omega \cdots f_{s,a_s}^\omega$、$w_{R,s} = g_{s,1}^\omega \cdots g_{s,b_s}^\omega$（空积约定为不出现该因子）。两个骨架乘积定义为
+\[
+\begin{aligned}
+W_{\mathrm{skel}} &= e_L \Big(\prod_{r=1}^{\nu_0} w_{0,r}\Big) E_1 \Big(\prod_{r=1}^{\nu_1} w_{1,r}\Big) E_2 \cdots E_\ell \Big(\prod_{r=1}^{\nu_\ell} w_{\ell,r}\Big) e_R,\\
+W'_{\mathrm{skel}} &= e_L \Big(\prod_{r=1}^{\nu'_0} w'_{0,r}\Big) E'_1 \Big(\prod_{r=1}^{\nu'_1} w'_{1,r}\Big) E'_2 \cdots E'_\ell \Big(\prod_{r=1}^{\nu'_\ell} w'_{\ell,r}\Big) e_R,
+\end{aligned}
+\]
+（不设 $e_L$ 或 $e_R$ 时相应符号不出现）。若第 $s$ 个骨架项为公共单点，则 $E_s = E'_s = z_s$；若为活跃段，则 $E_s = u_s := \prod_{i \in U_s} x_i$、$E'_s = w_{L,s} u_s w_{R,s}$，且当 $s = 1$ 且 $\nu_0 = 0$ 时强制 $a_1 = 0$、当 $s = \ell$ 且 $\nu_\ell = 0$ 时强制 $b_\ell = 0$（此时 $E'_1$ 左侧、$E'_\ell$ 右侧不再添加夹逼因子，因为 $x_1 = y_1$ 已给出 $m_r(u_1) = m_r(v_1)$、$x_k = y_m$ 已给出 $m_c(u_\ell) = m_c(v_\ell)$）。以下以 $\prod W_{\mathrm{skel}}$、$\prod W'_{\mathrm{skel}}$ 分别记二者按序相乘所得的项。
+\item \textbf{前提项表 $\mathcal{U}_{\mathcal{W}}$：} 由 $\prod W_{\mathrm{skel}}$ 与 $\prod W'_{\mathrm{skel}}$ 中出现的\textbf{每一对相邻因子}的乘积组成，具体包括：(0) 每个非活跃块 $w_{g,r}, w'_{g,r}$ 内部、每个夹逼链 $w_{L,s}, w_{R,s}$ 内部、夹逼链与 $u_s$ 之间（即 $f_{s,a_s}^\omega x_{p_s}$ 与 $x_{q_s} g_{s,1}^\omega$）以及每个活跃段 $u_s$ 内部的相邻乘积；(i) 同一间隙内相邻非活跃块之间的乘积，即 $w_{g,r}$ 的末项与 $w_{g,r+1}$ 的首项之积（$W'$ 侧同理）；(ii) 间隙末块与后继骨架项之间、骨架项与前驱间隙首块之间的连接乘积；(iii) 空间隙（$\nu_g = 0$ 或 $\nu'_g = 0$）处相邻骨架项之间的乘积；(iv) $e_L$ 与其后继、前驱与 $e_R$ 的连接乘积，以及两个锚点闭游走 $(x_1,r_2,\dots,r_t)$、$(s_1,\dots,s_\sigma,x_k)$ 内的相邻乘积（含闭合乘积 $r_tx_1$ 与 $x_ks_1$）；(v) 若某个骨架乘积只有单个因子，则该因子本身列入 $\mathcal{U}_{\mathcal{W}}$。特别地，$\mathcal{U}_{\mathcal{W}}$ 中不含任何等式。
+\item \textbf{结论等式表 $\mathcal{E}_{\mathcal{W}}$：} 只含一条等式 $\prod W_{\mathrm{skel}} = \prod W'_{\mathrm{skel}}$。
+\end{enumerate}
+由 $\mathcal{W}$ 诱导的句子记为 $\Xi_{\mathcal{W}}$。
+\end{itemize}
+\end{enumerate}
+
+\begin{theorem}[公理模式的可靠性与完备性]\label{thm:axioms-complete}
+对每一类 $\mathcal{K} \in \{\Bcomb, \Bclass, \Rcomb, \Rclass\}$，有限半群 $Q \in \Dclass(\mathcal{K})$ 当且仅当 $Q \models \Sigma(\mathcal{K})$。
+\end{theorem}
+
+\begin{proof}
+\textbf{可靠性（$Q \in \Dclass(\mathcal{K}) \implies Q \models \Sigma(\mathcal{K})$）：} 在任意有限半群间的满同态 $\phi: T \twoheadrightarrow Q$ 下，$\phi(t^\omega)$ 必为 $\phi(t)$ 生成的单演子半群中的唯一幂等元，即 $\phi(t^\omega) = \phi(t)^\omega$，故 $\phi$ 为签名 $\mathcal{L}_\omega = \{\cdot, {^\omega}\}$ 上的满同态。由于 $\Sigma(\mathcal{K})$ 中的每条句子均为正全称 $\mathcal{L}_\omega$-句子（不含 $\neg$ 与 $\exists$），它在 $\mathcal{L}_\omega$-子结构与满同态像下严格保持。因此只需验证每个宿主半群 $S \in \mathcal{K}$ 自身满足 $S \models \Sigma(\mathcal{K})$：
+\begin{itemize}[leftmargin=2.2em]
+\item 对四条基底公式 \eqref{eq:ax-bcomb}--\eqref{eq:ax-r}：若某个前件项 $u_a = 0_S$，则 $Z(u_a, t_a)$ 恒真；若全部前件项均非零，则将 $x, y$ 写为 $S$ 中的坐标元组时（例如在 $B_n(G)$ 中 $x = (i_1, g, j_1), y = (i_2, h, j_2)$，$x^\omega, y^\omega, x^\omega y^\omega \neq 0_S$ 迫使 $i_1 = j_1 = i_2 = j_2$；在 $\Mzero(G; I, \Lambda; P)$ 中 $x^\omega, y^\omega, x^\omega y^\omega x^\omega \neq 0_S$ 迫使 $P[\lambda_1, i_1] = P[\lambda_2, i_2] = P[\lambda_1, i_2] = P[\lambda_2, i_1] = 1_G$），等式结论在 $S$ 中直接成立。
+\item 对 $\Phi_{\mathcal{W}}, \Psi_{\mathcal{W}}, \Theta_{k,m}$ 以及 (C1), (C2) 族：与定理~\ref{thm:brandt-comb}--\ref{thm:rees} 必要性方向完全相同，若所有前提项在 $S$ 中均非零，则所有相邻乘法均非零，从而匹配 $S$ 的矩阵指标与单位元条件。
+\item 对 $\Sigma(\Bcomb)$ 中的 $\Phi_{\mathcal{W}}$：任取 $S = B_n(1)$ 及使 $\mathcal{U}_{\mathcal{W}}$ 全非零的赋值，记 $x_s \mapsto (i_s, j_s)$（以及端点独立时的 $y_1 \mapsto (i'_1, j'_1)$、$y_m \mapsto (i'_m, j'_m)$）。每条奇链 $R_{x_s} \sim L_{v_{s,1}} \sim \cdots \sim R_{u_{s,p_s}} \sim L_{x_{s+1}}$ 的相邻乘积非零依次迫使 $j_s = i(v_{s,1}) = \cdots = j(u_{s,p_s}) = i_{s+1}$，故 $W$ 侧乘积等于 $(i_1, j_k)$（$W'$ 侧内部同理）。左端分两种互斥模式：若端点合并（$x_1 \equiv y_1$），则两条游走共有同一首变元，左坐标同为 $i_1$；若端点独立并配偶链 $L_{x_1} \sim R_{u_{c,1}} \sim L_{v_{c,1}} \sim \cdots \sim R_{u_{c,p}} \sim L_{y_1}$，则前提 $u_{c,1} x_1, u_{c,1} v_{c,1}, \dots, u_{c,p} y_1 \neq 0_S$ 依次迫使 $i_1 = j(u_{c,1}) = i(v_{c,1}) = \cdots = j(u_{c,p}) = i'_1$。右端对称可得 $j_k = j'_m$。故两侧在 $B_n(1)$ 中均等于 $(i_1, j_k)$。
+\item 对 $\Sigma(\Rclass)$ 中的 $\Xi_{\mathcal{W}}$：任取 $S = \Mzero(G; I, \Lambda; P) \in \Rclass$ 及 $V_{\mathcal{W}}$ 与 $t_1, \dots, t_r$ 的一组赋值。若 $\mathcal{U}_{\mathcal{W}}$ 中某项取值为 $0_S$，则对应的 $Z(u_a(\mathbf{v}), t_a)$ 在 $S$ 中恒真。现设 $\mathcal{U}_{\mathcal{W}}$ 中所有项在 $S$ 中均非零，记 $P_W$、$P_{W'}$ 为 $\prod W_{\mathrm{skel}}$、$\prod W'_{\mathrm{skel}}$ 的取值。由于 $S = \Mzero(G; I, \Lambda; P)$ 为带零 Rees 矩阵半群，单个因子非零且所有相邻因子乘积非零（即每处夹心矩阵项 $P[\lambda_r, i_{r+1}] = 1_G$）蕴含整条连乘积非零，故 $P_W \neq 0_S$ 且 $P_{W'} \neq 0_S$。
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item \textbf{（端点对齐）} 分两种情形，二者都使两个骨架乘积的首因子是同一个项。若设置了 $e_L$（即 $x_1 \in J_\beta$），则 $W_{\mathrm{skel}}$ 与 $W'_{\mathrm{skel}}$ 都以这个共同的 $e_L$ 开头，与 $\nu_0,\nu'_0$ 是否为零无关；若未设 $e_L$（即 $x_1 \in N_{\mathrm{nil}}$），则由参数约定 $\nu_0 = \nu'_0 = 0$ 且第一个骨架项为公共单点 $E_1 = E'_1 = x_1$，二者都以同一变元 $x_1$ 开头。故 $P_W$ 与 $P_{W'}$ 的左端 $I$-坐标相同，记为 $i_L$。右端完全对称：设置了 $e_R$ 时二者同以 $e_R$ 结尾，否则 $\nu_\ell = \nu'_\ell = 0$ 且同以 $x_k$ 结尾，故右端 $\Lambda$-坐标相同，记为 $\lambda_R$。
+\item \textbf{（群坐标）} 在 $S = \Mzero(G; I, \Lambda; P)$ 中，任一非零幂等元都形如 $(i, 1_G, \lambda)$，故任一 $\omega$-幂在 $S$ 中都是 $G$-坐标为 $1_G$ 的幂等元；于是 $w_{g,r}, w'_{g,r}, w_{L,s}, w_{R,s}, e_L, e_R$ 的 $G$-坐标全为 $1_G$。把 $P_W$ 与 $P_{W'}$ 的因子序列删去这些 $G$-坐标为 $1_G$ 的因子后，剩下的恰是同一串公共变元（$z_s$、$x_{p_s}, \dots, x_{q_s}$）按同一先后顺序的排列，故 $P_W$ 与 $P_{W'}$ 的 $G$-坐标相等，记为 $\Gamma$。
+\end{enumerate}
+于是 $P_W = (i_L, \Gamma, \lambda_R) = P_{W'}$，即 $\mathcal{E}_{\mathcal{W}}$ 成立。注意此处并未把任何待证等式当作前提：$x_1 = y_1$、$x_k = y_m$ 是通过变元合并进入句法的，$\mathcal{E}_{\mathcal{W}}$ 中不再出现这类等式。
+\end{itemize}
+由子半群与商同态保持性即得 $Q \models \Sigma(\mathcal{K})$。
+
+\textbf{完备性（$Q \models \Sigma(\mathcal{K}) \implies Q \in \Dclass(\mathcal{K})$）：} 若 $Q$ 无零元，由定义~\ref{def:zero-pred}，对任意 $u \in Q$ 均存在见证元 $t_u \in Q$ 使得 $\neg Z(u, t_u)$。在基底公式 \eqref{eq:ax-bcomb}--\eqref{eq:ax-r} 中，对任意 $x, y \in Q$ 将三个全称量词 $t_1, t_2, t_3$ 分别实例化为对应前件项 $u_1, u_2, u_3$ 的非零吸收见证元 $t_{u_1}, t_{u_2}, t_{u_3}$，则三个 $Z(u_a, t_{u_a})$ 析取支均为假，从而迫使后件等式对全体 $x, y \in Q$ 成立（特别地，对 $\Bcomb$ 得 $\forall x, y \in Q,\ x = y$，即 $|Q| = 1$，与 $Q$ 无零元矛盾，故无零元半群不满足 $\Sigma(\Bcomb)$），因此对 $\mathcal{K} \in \{\Bclass,\Rcomb,\Rclass\}$，$Q$ 分别为有限群、有限矩形带或有限矩形群，由定理~\ref{thm:brandt}(1)--\ref{thm:rees}(1) 得 $Q \in \Dclass(\mathcal{K})$；而 $\mathcal{K} = \Bcomb$ 的情形已被上述矛盾排除（不存在满足 $\Sigma(\Bcomb)$ 的无零元半群），结论按空真处理。
+
+若 $Q$ 含零元 $0_Q$，将每条句子中的零见证变元 $t_a$ 实例化为 $0_Q$，则 $Z(u_a, 0_Q)$ 等价于 $u_a = 0_Q$，故每当所有前提项 $u_a \neq 0_Q$ 时，结论等式必成立：
+\begin{itemize}[leftmargin=2.2em]
+\item 对 $\mathcal{K} = \Bcomb$：设 $(x_1, \dots, x_k)$ 与 $(y_1, \dots, y_m)$ 为 $\Gamma_Q$ 中两条起止顶点相同的合法 $\sim$-游走。若 $\ell(x_1) = \ell(y_1)$ 由长度为 $0$ 的平凡链见证（即 $L_{x_1} = L_{y_1}$，从而 $x_1 = y_1$），取左端为端点合并模式；若由非平凡等价链见证，因 $V_L$ 与 $V_R$ 在生成关系 $R_u \sim L_v$ 下严格二分交替，该链必为偶长交错链 $L_{x_1} \sim R_{u_1} \sim L_{v_1} \sim \cdots \sim R_{u_p} \sim L_{y_1}$（$p \ge 1$），取左端为端点独立偶链模式（右端 $r(x_k) = r(y_m)$ 同理取合并或偶链模式），其余 $k+m-2$ 个相邻位置取对应奇交错链。按见证链元素实例化 $\Phi_{\mathcal{W}}$，所有前提项均因相邻元素在 $Q$ 中乘积非零而成立，故得 $x_1 \cdots x_k = y_1 \cdots y_m$，即 \eqref{eq:bcomb} 成立，由定理~\ref{thm:brandt-comb}(2) 得 $Q \in \Dclass(\Bcomb)$。
+\item 对 $\mathcal{K} = \Bclass$：实例化 $\Psi_{\mathcal{W}}$ 时，因前提包含 $x_1 \neq 0_Q$ 且结论包含 $w^\omega x_1 = x_1$，故必有 $w \neq 0_Q$，从而 \eqref{eq:dcr} 成立，由定理~\ref{thm:brandt}(2) 得 $Q \in \Dclass(\Bclass)$。其中同侧条件 $\ell(x) = \ell(x_1)$ 与 $r(y) = r(x_k)$ 按链长为 $0$ 或 $\ge 2$ 分别实例化到变元合并模式或偶链模式的 $\Psi_{\mathcal{W}}$。
+\item 对 $\mathcal{K} = \Rcomb$：实例化 $\Theta_{k,m}$ 直接给出 \eqref{eq:endpoint}，由定理~\ref{thm:rees-comb}(2) 得 $Q \in \Dclass(\Rcomb)$。
+\item 对 $\mathcal{K} = \Rclass$：实例化 (C1) 与 (C2) 族直接给出 \eqref{eq:c1} 与 \eqref{eq:c2}，故引理~\ref{lem:scc-rees}、引理~\ref{lem:normal-form} 与引理~\ref{lem:squeeze} 适用于 $Q$。今设 $W = (x_1, \dots, x_k)$ 与 $W' = (y_1, \dots, y_m)$ 为 $D(Q)$ 中两条有向游走，满足 $x_1 = y_1$、$x_k = y_m$ 与 $\gamma(x_1)\cdots\gamma(x_k) = \gamma(y_1)\cdots\gamma(y_m)$。由引理~\ref{lem:normal-form}，$\sigma(W) = \sigma(W')$，从而确定了二者共有的 $\ell$ 个骨架位置（共有 $N_{\mathrm{nil}}$ 单点索引 $(i_s, j_s)$ 与具有相同 $\tau$-数据的活跃块 $(U_s, V_s)$）以及 $\ell + 1$ 个间隙中的非活跃块划分 $\{I_{g,r}\}$ 与 $\{I'_{g,r}\}$。
+
+在 $Q$ 中按如下方式实例化 $\Xi_{\mathcal{W}} \in \Sigma(\Rclass)$（并把所有零见证变元取为 $t_a := 0_Q$）：
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+\item 公共单点变元取 $z_s := n_s$；活跃段变元 $x_{p_s}, \dots, x_{q_s}$ 取 $U_s$ 的相应元素（$U_s$ 与 $V_s$ 的边界-群数据相同，故二者落在 $Q$ 的同一个 SCC 中）。
+\item 活跃段的夹逼变元取引理~\ref{lem:squeeze} 给出的非零幂等元：$f_{s,d} := e_{s,d}$、$g_{s,d} := e'_{s,d}$，使 $w_{L,s} u_s w_{R,s} = v_s$（$a_s = 0$ 时省略 $w_{L,s}$，$b_s = 0$ 时省略 $w_{R,s}$），且 $f_{s,d}^\omega = e_{s,d}$、$g_{s,d}^\omega = e'_{s,d}$（注：当 $s = 1$ 且 $\nu_0 = 0$ 时，由 $x_1 = y_1 \in J_{\alpha_1}$ 及凝聚图无环性可知 $\nu'_0 = 0$，故 $U_1$ 与 $V_1$ 均以 $x_1 = y_1$ 开头，从而 $m_r(u_1) = m_r(v_1)$，$a_1 = 0$ 合法；$s = \ell$ 且 $\nu_\ell = 0$ 时对称）。
+\item 非活跃变元取段积的幂等分解：由引理~\ref{lem:squeeze}，$b_{g,r} = d_{g,r,1} \cdots d_{g,r,c_{g,r}}$，令 $h_{g,r,l} := d_{g,r,l}$（故 $h_{g,r,l}^\omega = d_{g,r,l}$）；对 $h'_{g,r,l}$ 取 $b'_{g,r}$ 的相应分解。
+\item 锚点变元 $r_2, \dots, r_t$（当设置了 $e_L$ 时）与 $s_1, \dots, s_\sigma$（当设置了 $e_R$ 时）取引理~\ref{lem:scc-rees} 第一步所给闭游走中的元素，于是 $e_L x_1 = x_1$、$x_k e_R = x_k$。
+\end{enumerate}
+在此赋值下 $\prod W_{\mathrm{skel}} = x_1 \cdots x_k$（每个非活跃块被其幂等分解替换，两端锚点由 $e_L x_1 = x_1$、$x_k e_R = x_k$ 吸收），$\prod W'_{\mathrm{skel}} = y_1 \cdots y_m$（注意二者总乘积在 $Q$ 中可能为零，但 $\mathcal{U}_{\mathcal{W}}$ 仅包含相邻乘积及单因子退化项）。在每个非平凡 SCC $J_\alpha$ 中，幂等夹逼代换与非活跃块幂等分解均保持段首的 $I_\alpha$-坐标（即 $J_\alpha^0$ 中的 $\mathcal{R}$-类）与段尾的 $\Lambda_\alpha$-坐标（即 $J_\alpha^0$ 中的 $\mathcal{L}$-类）不变，且 $N_{\mathrm{nil}}$ 元素保持原样；因此替换后任意跨段相邻两项的乘积非零当且仅当原游走对应相邻两项的乘积非零（从而皆非零），而各替换链内部的相邻乘积非零则由 $w_{L,s} u_s w_{R,s} = v_s \neq 0_Q$、$b_{g,r} \neq 0_Q$ 及完全 $0$-单半群中非零乘积的连续子积非零直接保证，从而 $\mathcal{U}_{\mathcal{W}}$ 中的全体相邻乘积在 $Q$ 中均非零；锚点闭游走的乘积非零同理由 $e_L x_1 = x_1 \neq 0_Q$ 与 $x_k e_R = x_k \neq 0_Q$ 保证。于是 $\Xi_{\mathcal{W}}$ 的前件为真，由 $Q \models \Xi_{\mathcal{W}}$ 得 $\prod W_{\mathrm{skel}} = \prod W'_{\mathrm{skel}}$，即 $x_1 \cdots x_k = y_1 \cdots y_m$，\eqref{eq:c3} 成立。由定理~\ref{thm:rees}(2) 得 $Q \in \Dclass(\Rclass)$。
+\end{itemize}
+\end{proof}
+
+\section{显式有限群构造与证明结构}\label{sec:explicit-group}
+
+本节的两个引理只依赖有限群、自由积与 $\mathbb{F}_2$-代数的标准事实，与第 2、3 节的论证互不依赖（第 2、3 节对它们的前向引用不构成循环论证）。
+
+\begin{lemma}[$\mathbb{F}_2$ 截断自由积代数单位群]\label{lem:f2-alg}
+设 $H_\alpha$ 为有限群，$F_{\mathrm{tag},\alpha}$ 由 $\{t_{\alpha,\kappa} : \kappa \in \pi_0(\GH(P_\alpha))\}$ 自由生成，$\Jalpha$ 为特征 $2$ 群代数 $\mathbb{F}_2[H_\alpha \ast F_{\mathrm{tag},\alpha}]$ 中由 $\{Y_{\alpha,\kappa} = t_{\alpha,\kappa} - 1 : \kappa \in \pi_0(\GH(P_\alpha))\}$ 生成的双边理想。则商代数
+\[
+A_\alpha = \mathbb{F}_2[H_\alpha \ast F_{\mathrm{tag},\alpha}] / \Jalpha^3
+\]
+是有限维 $\mathbb{F}_2$-代数，其标准 $\mathbb{F}_2$-基按 $\Jalpha$-次数分解为：度 $0$：$\{h : h \in H_\alpha\}$；度 $1$：$\{h_0 Y_{\alpha,\kappa_1} h_1 : h_0, h_1 \in H_\alpha,\ \kappa_1 \in \pi_0(\GH(P_\alpha))\}$；度 $2$：$\{h_0 Y_{\alpha,\kappa_1} h_1 Y_{\alpha,\kappa_2} h_2 : h_0, h_1, h_2 \in H_\alpha,\ \kappa_1, \kappa_2 \in \pi_0(\GH(P_\alpha))\}$，乘法把相邻 $H_\alpha$ 元素相乘、度 $> 2$ 项归零。进而：
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $U_\alpha = H_\alpha(1 + \Jalpha)$ 是 $A_\alpha^\times$ 的有限子群；
+\item 每个 $x = (m_r, h_x, m_c) \in J_\alpha$ 编码为
+\[
+u_\alpha(x) = \big(1 + Y_{\alpha,\kappa_\alpha(m_r)}\big)\, h_x\, \big(1 + Y_{\alpha,\kappa_\alpha(m_c)} + Y_{\alpha,\kappa_\alpha(m_c)}^2\big) \in U_\alpha.
+\]
+若 $x_s x_{s+1} \neq 0_Q$ 且 $x_s, x_{s+1} \in J_\alpha$，则 $\kappa_\alpha(m_c(x_s)) = \kappa_\alpha(m_r(x_{s+1}))$，整段乘积坍缩为
+\[
+u_\alpha(x_p) \cdots u_\alpha(x_q) = \big(1 + Y_{\alpha,\kappa_\alpha(m_r(x_p))}\big)\, (h_{x_p} \cdots h_{x_q})\, \big(1 + Y_{\alpha,\kappa_\alpha(m_c(x_q))} + Y_{\alpha,\kappa_\alpha(m_c(x_q))}^2\big),
+\]
+且该乘积在 $U_\alpha$ 中忠实反映自由积元素 $t_{\alpha,\kappa_1} h t_{\alpha,\kappa_2}^{-1}$（$h = h_{x_p}\cdots h_{x_q}$）：当 $(h, \kappa_1) \neq (1_{H_\alpha}, \kappa_2)$ 时唯一还原三元组 $(\kappa_1, h, \kappa_2)$，当 $(h, \kappa_1) = (1_{H_\alpha}, \kappa_2)$ 时严格等于 $1_{A_\alpha}$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+由 $\operatorname{char} \mathbb{F}_2 = 2$ 及 $Y_{\alpha,\kappa}^3 = 0$ 得 $(1 + Y_{\alpha,\kappa})(1 + Y_{\alpha,\kappa} + Y_{\alpha,\kappa}^2) = 1 + Y_{\alpha,\kappa}^3 = 1$。在群代数 $\mathbb{F}_2[F_{\mathrm{tag},\alpha}]$ 模去增广理想三次方后，$t_{\alpha,\kappa} = 1 + Y_{\alpha,\kappa}$ 与 $t_{\alpha,\kappa}^{-1} \equiv 1 + Y_{\alpha,\kappa} + Y_{\alpha,\kappa}^2$ 生成截断自由结合代数 $\mathbb{F}_2\langle Y_{\alpha,\kappa}\rangle / \langle Y_{\alpha,\kappa}\rangle^3$；由增强 $\mathbb{F}_2$-代数余积 $\mathbb{F}_2[H_\alpha] \ast_{\mathbb{F}_2} (\mathbb{F}_2\langle Y_{\alpha,\kappa}\rangle / \langle Y_{\alpha,\kappa}\rangle^3)$ 的标准基定理，所列度 $0, 1, 2$ 单项式构成 $A_\alpha$ 的一组 $\mathbb{F}_2$-基。
+
+对 (i)：因 $\Jalpha$ 为双边理想且 $\Jalpha^3 = 0$，对任意 $z \in \Jalpha$ 有 $(1+z)(1+z+z^2) = 1 + z^3 = 1$，故 $1 + \Jalpha \le A_\alpha^\times$ 为有限 $2$-群；又对任意 $h \in H_\alpha$ 有 $h(1+z)h^{-1} = 1 + hzh^{-1} \in 1 + \Jalpha$，即 $H_\alpha$ 正规化 $1 + \Jalpha$，故 $U_\alpha = H_\alpha(1 + \Jalpha)$ 为 $A_\alpha^\times$ 的有限子群。
+
+对 (ii)：相邻性 $x_s x_{s+1} \neq 0_Q$ 给出 $P_\alpha[m_c(x_s), m_r(x_{s+1})] = 1_{H_\alpha}$，即 $m_c(x_s)$ 与 $m_r(x_{s+1})$ 在 $\GH(P_\alpha)$ 中相邻、属同一连通分支，从而 $\kappa_\alpha(m_c(x_s)) = \kappa_\alpha(m_r(x_{s+1}))$；逐段相乘即得坍缩公式。展开 $W(\kappa_1, h, \kappa_2) = (1 + Y_{\alpha,\kappa_1}) h (1 + Y_{\alpha,\kappa_2} + Y_{\alpha,\kappa_2}^2)$：
+\begin{itemize}[leftmargin=2.2em]
+\item 当 $h = 1_{H_\alpha}$ 且 $\kappa_1 = \kappa_2 = \kappa$ 时，$W(\kappa, 1_{H_\alpha}, \kappa) = (1+Y_{\alpha,\kappa})(1+Y_{\alpha,\kappa}+Y_{\alpha,\kappa}^2) = 1_{A_\alpha}$；
+\item 当 $h \neq 1_{H_\alpha}$ 时，度 $0$ 项为 $h \neq 1_{H_\alpha}$（唯一还原 $h$），度 $1$ 项为 $1 \cdot Y_{\alpha,\kappa_1} \cdot h + h \cdot Y_{\alpha,\kappa_2} \cdot 1$；因 $1 \neq h$，这两个度 $1$ 基元恒不相同，从而唯一还原有序对 $(\kappa_1, \kappa_2)$；
+\item 当 $h = 1_{H_\alpha}$ 且 $\kappa_1 \neq \kappa_2$ 时，度 $1$ 项 $Y_{\alpha,\kappa_1} + Y_{\alpha,\kappa_2}$ 唯一还原无序对 $\{\kappa_1, \kappa_2\}$，而度 $2$ 项为 $Y_{\alpha,\kappa_1} Y_{\alpha,\kappa_2} + Y_{\alpha,\kappa_2}^2$，其中基元 $Y_{\alpha,\kappa_2}^2$ 系数为 $1$ 而 $Y_{\alpha,\kappa_1}^2$ 系数为 $0$，从而唯一区分 $\kappa_1$ 与 $\kappa_2$。
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[路径截断幂零单位群]\label{lem:nil-group}
+令 $\Pnil(Q)$ 为 $D(Q)$（或 $\Gamma_Q$）中所有有向游走实际出现过的 $N_{\mathrm{nil}}$ 子序列集合（含空串 $\varepsilon$）。在自由结合代数 $\mathbb{F}_2\langle X_n : n \in N_{\mathrm{nil}}\rangle$ 中，设 $\mathfrak{I}_{\mathrm{bad}}$ 为由所有未在 $\Pnil(Q)$ 中出现的单项式 $\{X_{n_1} \cdots X_{n_s} : (n_1, \dots, n_s) \notin \Pnil(Q)\}$ 生成的双边理想，令商代数为
+\[
+B_{\mathrm{nil}}(Q) = \mathbb{F}_2\langle X_n : n \in N_{\mathrm{nil}}\rangle / \mathfrak{I}_{\mathrm{bad}},
+\]
+并取其增广理想 $\mnil = \langle \bar{X}_n : n \in N_{\mathrm{nil}} \rangle$，令 $\Unil = 1 + \mnil \le B_{\mathrm{nil}}(Q)^\times$。则 $\Unil$ 为阶等于 $2^{|\Pnil(Q)| - 1}$ 的有限 $2$-群；每个 $n \in N_{\mathrm{nil}}$ 编码为 $1 + \bar{X}_n$，且沿任意有向游走的乘积 $\prod_{t=1}^s (1 + \bar{X}_{n_t})$ 的唯一最高次项 $\bar{X}_{n_1} \cdots \bar{X}_{n_s} \neq 0$ 严格还原完整序列 $(n_1, \dots, n_s)$。
+\end{lemma}
+
+\begin{proof}
+由于 $N_{\mathrm{nil}}$ 中每个元素在凝聚 DAG 中自成平凡 SCC，任何有向游走不会重复经过同一元素 $n \in N_{\mathrm{nil}}$，故 $\Pnil(Q)$ 中序列长度不超过 $|N_{\mathrm{nil}}|$，从而 $|\Pnil(Q)|$ 有限，且 $\mnil^{|N_{\mathrm{nil}}| + 1} = 0$。进一步，$\Pnil(Q)$ 对连续子词封闭，故不在 $\Pnil(Q)$ 中的单项式张成的子空间本身即为双边理想 $\mathfrak{I}_{\mathrm{bad}}$，从而 $\{\bar{X}_w : w \in \Pnil(Q)\}$ 构成 $B_{\mathrm{nil}}(Q)$ 的一组 $\mathbb{F}_2$-基，维度为 $|\Pnil(Q)|$。因 $\mnil$ 幂零且 $\dim_{\mathbb{F}_2} \mnil = |\Pnil(Q)| - 1$，$\Unil = 1 + \mnil$ 为阶 $2^{|\Pnil(Q)| - 1}$ 的有限 $2$-群。对任意实际出现的序列 $(n_1, \dots, n_s) \in \Pnil(Q)$，展开 $\prod_{t=1}^s (1 + \bar{X}_{n_t})$ 得到 $1 + \sum \text{低次项} + \bar{X}_{n_1}\cdots\bar{X}_{n_s}$，其唯一 $s$ 次基元即 $\bar{X}_{n_1}\cdots\bar{X}_{n_s} \neq 0$，还原单射成立。
+\end{proof}
+
+\section{计算验证与 1--6 阶准则分类}\label{sec:computation}
+
+为对上述理论刻画进行独立小阶完备性基准检验与临界反例筛查，我们在 GAP \cite{gap}（集成 Smallsemi 0.7.2 \cite{smallsemi} 与 Semigroups 5.6.3 \cite{semigroups}）和 Python 环境下实施了三轮交叉验证：
+
+\subsection{样本库构建与同构去重}
+第一轮由 Python 编排枚举有限 Brandt 半群与 $0$-1 Rees 半群的除子，并调用 GAP 的 \texttt{CanonicalMultiplicationTable}（基于 Bliss 规范形）进行严格同构去重，构建了包含 $9282$ 个互不同构除子的主样本库（其中 $\le 6$ 阶 $871$ 个，$7$--$19$ 阶 $8411$ 个），并从中抽取 $6179$ 个样本（$\le 6$ 阶 $764$ 个，$7$--$19$ 阶 $5415$ 个）作为一般 $0$-1 Rees 判定算法必要条件基准测试集。$1$--$6$ 阶全部半群严格同构类共 $1 + 5 + 24 + 188 + 1915 + 28634 = 30767$ 个 \cite{smallsemi}。
+
+\subsection{条件 \eqref{eq:c1}--\eqref{eq:c3} 单向必要条件基准验证}
+对 $6179$ 个已知除子测试集样本运行定理~\ref{thm:rees} 条件 \eqref{eq:c1}--\eqref{eq:c3} 的算法实现：全部 $6179$ 个已知除子均判定为真（零漏判），总耗时 $5.205$ 秒，共提取 $5043$ 个非平凡强连通分量。在算法实现中，已知有限群、带零群与完全 $0$-单正则半群由结构性质直接通过，其余非平凡样本则执行完整的 $D(Q)$ 强连通分量分解与自由积范式一致律检验。其中前一类属于算法捷径，不计入“必要条件灵敏度”的统计；灵敏度统计仅指其余样本执行完整 SCC 自由积检验的结果。该测试验证了判据的必要条件灵敏度，而逆向充分性由定理~\ref{thm:rees} 与引理~\ref{lem:scc-rees} 的理论构造保证。
+
+\subsection{$1$--$6$ 阶四类除子准则计数}
+在全部 $30767$ 个 $1$--$6$ 阶半群严格同构类上运行判定定理~\ref{thm:brandt-comb}、\ref{thm:brandt}、\ref{thm:rees-comb} 与 \ref{thm:rees} 的判定准则，得到各阶严格同构类准则计数如表~\ref{tab:counts} 所示（该计数刻画满足对应充要代数准则的同构类总数，其中 $\Dclass(\Rclass)$ 的充分性依赖定理~\ref{thm:rees} 的显式宿主构造）：
+
+\begin{table}[htbp]
+\centering
+\caption{$1$--$6$ 阶半群中四类除子的严格同构类准则计数}\label{tab:counts}
+\begin{tabular}{cccccc}
+\toprule
+阶数 & 全部严格同构类 & $\Dclass(\Bcomb)$ & $\Dclass(\Bclass)$ & $\Dclass(\Rcomb)$ & $\Dclass(\Rclass)$ \\
+\midrule
+1 & 1 & 1 & 1 & 1 & 1 \\
+2 & 5 & 2 & 3 & 4 & 5 \\
+3 & 24 & 5 & 7 & 9 & 11 \\
+4 & 188 & 13 & 20 & 29 & 38 \\
+5 & 1915 & 39 & 64 & 122 & 157 \\
+6 & 28634 & 119 & 220 & 618 & 857 \\
+\midrule
+合计 & 30767 & \textbf{179} & \textbf{315} & \textbf{783} & \textbf{1069} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{候选集审计与构造性证书}
+针对四类除子的定向候选审计清单共包含 $1315$ 个条目（其中 $314$ 个为判定准则肯定的正例候选，$1001$ 个为否定反例候选，跨类间存在重叠）：组合 Brandt 候选 $19$ 个正例、$26$ 个负例；一般 Brandt 候选 $75$ 个正例、$27$ 个负例；组合 $0$-1 Rees 候选 $26$ 个正例、$29$ 个负例；一般 $0$-1 Rees 候选 $194$ 个正例、$919$ 个负例。按清单逐项出证共 $314/314$ 成功；跨类去重后共获得 $269/269$ 个互不同构的显式构造性证书，每个证书 $(S, T, \rho)$ 均经 GAP 检验满足 $\texttt{CanonicalMultiplicationTable}(T/\rho) = \texttt{CanonicalMultiplicationTable}(Q)$。用于 $\le 6$ 阶批量出证的小阶宿主搜索满足 $|G| \le 6$、最大宿主半群阶数 $145$、最大子半群阶数 $|T| = 15$。需要说明的是，显式宿主-商证书只覆盖上述定向候选清单（跨类去重后 $269$ 个）；表 1 中其余正例（尤其 $6$ 阶 $857$ 个中的非候选样本）的充分性由第 3 节与第 5 节的理论构造保证，而非由计算机逐个出证。
+
+\subsection{极小分离反例}
+\begin{itemize}[leftmargin=2.2em]
+\item \textbf{$\Dclass(\Rclass) \setminus (\Dclass(\Bclass) \cup \Dclass(\Rcomb))$ 的极小分离反例：} 在全体有限半群中，最小分离阶为 $4$ 阶，恰有 $2$ 个无零矩形群 \texttt{SmallSemigroup(4, 44)} 与 \texttt{SmallSemigroup(4, 81)}（分别同构于 $C_2 \times L_2$ 与 $C_2 \times R_2$，由定理~\ref{thm:rees}(1) 属于 $\Dclass(\Rclass)$，但既非群亦非矩形带）。在\textbf{含零半群}中，最小分离阶为 $5$ 阶，共有 $10$ 个互不同构的分离类（即 \texttt{SmallSemigroup(5, id)} 中 $\mathrm{id} \in \{332, 468, 631, 830, 832, 930, 942, 944, 1034, 1813\}$；$6$ 阶共有 $137$ 个，如 \texttt{25105}、\texttt{29454}、\texttt{29481} 等；连同 $4$ 个无零矩形群共 $141$ 个分离类，与表~\ref{tab:counts} 的容斥衔接见本小节末尾）。以 \texttt{SmallSemigroup(5, 1813)} 为代表，它同时违背 DCR（定理~\ref{thm:brandt}）与端点一致律（定理~\ref{thm:rees-comb}），但可作为 $8$ 元子半群的商实现于 $33$ 阶宿主 $\Mzero(C_2; 4, 4; P)$ 中。
+\item \textbf{幂等与幂零桥接元参与的碰撞对比（$6$ 阶实例）：} \texttt{SmallSemigroup(6, 5565)} 与 \texttt{SmallSemigroup(6, 5566)} 均在 $D(Q)$ 中存在同端点但乘积不同的有向游走（详见附录~\ref{app:5565}）：在 \texttt{class 5565} 中桥接元 $4$ 为幂等元（$4^2 = 4$），游走 $(4, 0)$ 与 $(4, 3, 0)$ 乘积分别为 $2$ 与 $3$；而在 \texttt{class 5566} 中桥接元 $4$ 为幂零元（$4^2 = 5 = 0_Q$），非幂等元参与的游走 $(4, 1)$ 与 $(4, 0, 1)$ 乘积分别为 $3$ 与 $2$。需要强调，\texttt{5565} 与 \texttt{5566} 均\textbf{不是}除子（二者都违背端点一致律），故这一对比是\textbf{算法设计层面的观察}：判定算法的游走碰撞检查不能只覆盖幂等桥接元，而必须覆盖一般（非幂等）桥接元；它不是关于条件 (C3) 可简化性的数学命题。
+\end{itemize}
+
+最后补注本节与表~\ref{tab:counts} 在计数上的衔接：对 $n = 4, 5$，容斥差
+\[
+\#\Dclass(\Rclass) - \big(\#\Dclass(\Bclass) + \#\Dclass(\Rcomb) - \#(\Dclass(\Bclass) \cap \Dclass(\Rcomb))\big)
+\]
+分别为 $38 - (20 + 29 - 13) = 2$ 与 $157 - (64 + 122 - 39) = 10$，恰与上面报告的 $2$ 个无零矩形群、$10$ 个含零分离类吻合；在 $n = 6$ 该式写成 $857 - (220 + 618 - c_6)$，其中 $c_6 = \#\big(\Dclass(\Bclass) \cap \Dclass(\Rcomb)\big)$。$6$ 阶含零分离类有 $137$ 个，连同 $C_2 \times L_3$、$C_2 \times R_3$、$C_3 \times L_2$、$C_3 \times R_2$ 这 $4$ 个无零矩形群，分离类合计 $137 + 4 = 141$ 个，而容斥差恰计数分离类，故
+\[
+857 - (220 + 618 - c_6) = 141 \quad\Longrightarrow\quad c_6 = 122 .
+\]
+于是 $c_6 - \#\Dclass(\Bcomb) = 122 - 119 = 3$：$6$ 阶首次出现 $3$ 个同构类同时属于 $\Dclass(\Bclass)$ 与 $\Dclass(\Rcomb)$ 却不属于 $\Dclass(\Bcomb)$（例如非零乘积仅为 $va = vc = au = cu = x$ 的 $6$ 阶半群 $M_6 = \{0,v,a,c,u,x\}$：它满足 DCR 与端点一致律，却因在 $\Gamma_{M_6}$ 中起止顶点相同的两条合法 $\sim$-游走 $(a)$ 与 $(c)$ 乘积碰撞（$a \neq c$）而不属于 $\Dclass(\Bcomb)$）：这些类不是分离类，却使交集 $\Dclass(\Bclass) \cap \Dclass(\Rcomb)$ 比 $\Dclass(\Bcomb)$ 多出 $3$ 个类。表~\ref{tab:counts} 的 $857, 220, 618$ 与本节的 $137, 141, 122$ 一致。
+
+\section{结论}\label{sec:conclusion}
+
+本文建立的四条结构定理（定理~\ref{thm:brandt-comb}、\ref{thm:brandt}、\ref{thm:rees-comb}、\ref{thm:rees}）与三条逻辑边界定理（命题~\ref{prop:non-pseudovariety}、定理~\ref{thm:unbounded-vars}、\ref{thm:omega-necessary}）系统刻画了《Lyapin 笔记本》Problem 1.2 中的四类除子；定理~\ref{thm:axioms-complete} 给出了确定且递归可枚举的正全称 $(\omega)$-公理模式；三轮 GAP 与 Python 计算在 $1$--$6$ 阶全部 $30767$ 个半群同构类中给出了准则计数 $(179, 315, 783, 1069)$ 与 $269/269$ 个去重构造性证书。
+
+\appendix
+
+\section{极小分离反例的显式数据}\label{app:examples}
+
+\subsection{编号约定}\label{app:idx}
+对于带零 Rees 矩阵半群 $\Mzero(G; I, \Lambda; P)$，将指标集 $I, \Lambda$ 取 $0$-基整数编号 $0, \dots, |I|-1$ 与 $0, \dots, |\Lambda|-1$，并将群 $G$ 的元素按固定双射编为 $0, \dots, |G|-1$（其中 $0$ 对应单位元 $1_G$）。三元组 $(i, g, \lambda) \in I \times G \times \Lambda$ 编码为整数下标
+\[
+\operatorname{idx}(i, g, \lambda) = 1 + i\,|G|\,|\Lambda| + g\,|\Lambda| + \lambda,
+\]
+零元 $0_S$ 记为下标 $0$。
+
+\subsection{\texttt{SmallSemigroup(5, 1813)}}\label{app:1813}
+其 $0$-基乘法表（元素集为 $\{0, 1, 2, 3, 4\}$，零元为 $4$）为：
+\[
+M_{1813} = \begin{pmatrix}
+4 & 3 & 4 & 4 & 4 \\
+4 & 4 & 4 & 4 & 4 \\
+3 & 3 & 4 & 4 & 4 \\
+4 & 4 & 4 & 4 & 4 \\
+4 & 4 & 4 & 4 & 4
+\end{pmatrix}.
+\]
+它在 $\Mzero(C_2; 4, 4; P)$（阶 $33$，$C_2 = \{0, 1\}$ 为 $2$ 阶循环群）中的宿主夹心矩阵为
+\[
+P = \begin{pmatrix}
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+1 & 0 & 0 & 1
+\end{pmatrix}.
+\]
+取 $8$ 元子半群 $T = \{0, 2, 18, 20, 21, 22, 29, 30\} \le \Mzero(C_2; 4, 4; P)$，依次对应元素 $0_S$、$(0,0,1)$、$(2,0,1)$、$(2,0,3)$、$(2,1,0)$、$(2,1,1)$、$(3,1,0)$ 与 $(3,1,1)$（其仅有的非零乘积为 $20\cdot 2 = 18$、$20\cdot 29 = 21$、$20\cdot 30 = 22$、$21\cdot 2 = 22$ 与 $29\cdot 2 = 30$）。将 $T$ 的上述 $8$ 个元素依次映至 \texttt{SmallSemigroup(5, 1813)} 的元素
+\[
+(0, 2, 18, 20, 21, 22, 29, 30) \longmapsto (4, 1, 3, 2, 3, 4, 0, 3)
+\]
+即得满同态 $\phi: T \twoheadrightarrow Q$（对应同余划分 $\{0, 22\} \sqcup \{2\} \sqcup \{18, 21, 30\} \sqcup \{20\} \sqcup \{29\}$）。
+
+\subsection{\texttt{SmallSemigroup(5, 1870)}：显式四重违例}\label{app:1870}
+其 $0$-基乘法表（元素集为 $\{0,1,2,3,4\}$，零元为 $4$）为
+\[
+M_{1870}=\begin{pmatrix}
+4 & 4 & 0 & 4 & 4 \\
+4 & 4 & 4 & 1 & 4 \\
+4 & 1 & 2 & 4 & 4 \\
+0 & 4 & 4 & 3 & 4 \\
+4 & 4 & 4 & 4 & 4
+\end{pmatrix}.
+\]
+该表满足结合律，故为 $5$ 元含零半群。其全部非零乘积为
+\[
+0\cdot2=0,\quad 1\cdot3=1,\quad 2\cdot1=1,\quad 2\cdot2=2,\quad 3\cdot0=0,\quad 3\cdot3=3,
+\]
+其余乘积均为 $4$。于是 $D(Q)$ 的有向边为 $0\to2$、$1\to3$、$2\to1$、$2\to2$、$3\to0$、$3\to3$，故 $\{0,1,2,3\}$ 构成唯一的非平凡 SCC，$N_{\mathrm{nil}}=\emptyset$。四个判定准则的违例见证如下，均可由上表逐项手算核验：
+\begin{itemize}[leftmargin=2.2em]
+\item \textbf{定理~\ref{thm:brandt-comb}（二分路径一致性）。} 取形式端点编码 $L_x\mapsto x$、$R_x\mapsto 5+x$（仅对 $x \in Q^\times = \{0,1,2,3\}$ 定义；$x = 4 = 0_Q$ 不属于 $Q^\times$，故 $L_4, R_4$ 不存在），则等价类为 $\{R_0,L_2,R_2,L_1\}=\{5,2,7,1\}$ 与 $\{R_1,L_3,R_3,L_0\}=\{6,3,8,0\}$。合法 $\sim$-游走 $(0)$ 与 $(0,2,1,3,0)$ 的起止顶点均为 $([R_3],[R_2])$（即编码 $8$ 与 $7$），前者乘积为 $0$，后者乘积为 $((0\cdot2)\cdot1\cdot3)\cdot0=(0\cdot1)\cdot3\cdot0=4\cdot3\cdot0=4$，发生碰撞。
+\item \textbf{定理~\ref{thm:brandt}（DCR）。} 顶点 $[R_3]$ 处的闭游走 $(0,2,1)$（因 $\ell(0)=[L_0]=[R_3]$ 且 $r(1)=[R_1]=[R_3]$）的全链乘积为 $0\cdot2\cdot1=(0\cdot2)\cdot1=0\cdot1=4=0_Q$，违背 $w\neq0_Q$。
+\item \textbf{定理~\ref{thm:rees-comb}（端点一致律）。} $D(Q)$ 中有向游走 $(0)$ 与 $(0,2,1,3,0)$ 均以 $0$ 为首元、以 $0$ 为末元，乘积分别为 $0$ 与 $4$，发生碰撞。
+\item \textbf{定理~\ref{thm:rees} 条件 \eqref{eq:c1}。} 闭游走 $(2,1,3,0,2)$ 起止于元素 $2$，其全链乘积为 $((2\cdot1)\cdot3\cdot0)\cdot2=(1\cdot3)\cdot0\cdot2=1\cdot0\cdot2=4\cdot2=4=0_Q$，构成零路径闭链见证 $(a,b,w)=(2,2,4)$。
+\end{itemize}
+因此 \texttt{SmallSemigroup(5, 1870)} 同时违背上述四条判据，可作为含零半群中最小分离阶 $5$ 阶的代表性反例。
+
+\subsection{\texttt{SmallSemigroup(6, 5565)} 与 \texttt{SmallSemigroup(6, 5566)}}\label{app:5565}
+二者的 $0$-基乘法表（元素集为 $\{0, 1, 2, 3, 4, 5\}$，零元为 $5$）分别为：
+\[
+M_{5565} = \begin{pmatrix}
+0 & 0 & 5 & 5 & 5 & 5 \\
+1 & 1 & 5 & 5 & 5 & 5 \\
+2 & 2 & 5 & 5 & 5 & 5 \\
+3 & 3 & 5 & 5 & 5 & 5 \\
+2 & 3 & 2 & 3 & 4 & 5 \\
+5 & 5 & 5 & 5 & 5 & 5
+\end{pmatrix}, \qquad
+M_{5566} = \begin{pmatrix}
+0 & 0 & 5 & 5 & 5 & 5 \\
+1 & 1 & 5 & 5 & 5 & 5 \\
+2 & 2 & 5 & 5 & 5 & 5 \\
+3 & 3 & 5 & 5 & 5 & 5 \\
+2 & 3 & 5 & 5 & 5 & 5 \\
+5 & 5 & 5 & 5 & 5 & 5
+\end{pmatrix}.
+\]
+在 $M_{5565}$ 中，元素 $4$ 为幂等元（$4\cdot 4 = 4$），有向游走 $(4, 0)$ 与 $(4, 3, 0)$ 具有相同端点 $(4, 0)$，但乘积分别为 $4\cdot 0 = 2$ 与 $(4\cdot 3)\cdot 0 = 3\cdot 0 = 3$；在 $M_{5566}$ 中，元素 $4$ 为非幂等元（$4\cdot 4 = 5 = 0_Q$），有向游走 $(4, 1)$ 与 $(4, 0, 1)$ 具有相同端点 $(4, 1)$，但乘积分别为 $4\cdot 1 = 3$ 与 $(4\cdot 0)\cdot 1 = 2\cdot 1 = 2$。
+
+\begin{thebibliography}{9}
+\bibitem{lyapin} S.~Bershadsky, S.~Kublanovsky, G.~Mashevitzky,
+\emph{The Lyapin's Notebook: A Collection of Unsolved Problems in Semigroup Theory},
+arXiv:2604.04763 (2026), Problem 1.2.
+\bibitem{hall} T.~E.~Hall, S.~I.~Kublanovskii, S.~Margolis, M.~V.~Sapir, P.~G.~Trotter,
+Algorithmic problems for finite groups and finite $0$-simple semigroups,
+\emph{J. Pure Appl. Algebra} \textbf{119} (1997), 75--96.
+\bibitem{howie} J.~M.~Howie, \emph{Fundamentals of Semigroup Theory},
+Oxford University Press, 1995.
+\bibitem{rhodes} J.~Rhodes, B.~Steinberg, \emph{The $q$-theory of Finite Semigroups},
+Springer, 2009.
+\bibitem{graham} R.~L.~Graham, On finite $0$-simple semigroups and graph theory,
+\emph{Math. Systems Theory} \textbf{2} (1968), 325--339.
+\bibitem{houghton} C.~H.~Houghton, Completely $0$-simple semigroups and their associated graphs and groups,
+\emph{Semigroup Forum} \textbf{14} (1977), 41--67.
+\bibitem{gap} The GAP Group, \emph{GAP -- Groups, Algorithms, and Programming},
+Version 4.16.1, 2026.
+\bibitem{semigroups} M.~Torpey, J.~D.~Mitchell, \emph{et al.},
+\emph{Semigroups -- GAP package for semigroups}, Version 5.6.3, 2026.
+\bibitem{smallsemi} A.~Distler, J.~D.~Mitchell,
+\emph{Smallsemi -- A GAP package for small semigroups}, Version 0.7.2, 2025.
+\end{thebibliography}
+
+\end{document}

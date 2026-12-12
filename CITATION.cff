@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this software or the counting data, please cite it as below."
+title: "lyapin-problem-1-2-divisors: algebraic characterization and positive universal (omega)-axiom schemas for divisors of finite Brandt and 0-1 Rees matrix semigroups"
+abstract: >-
+  Reference implementation and data for the solution of Problem 1.2 of the
+  Lyapin Notebook (arXiv:2604.04763): algebraic characterizations of the
+  divisors of finite Brandt semigroups and of finite 0-1 Rees matrix
+  semigroups, the corresponding positive universal (omega)-axiom schemas, and
+  the counting of the 1-6 order semigroups satisfying each criterion.
+type: software
+authors:
+  - family-names: "[Author Family Name]"
+    given-names: "[Author Given Name]"
+    affiliation: "[Affiliation]"
+    email: "[author@institution.edu]"
+    orcid: "https://orcid.org/[0000-0000-0000-0000]"
+repository-code: "https://github.com/[username]/lyapin-problem-1-2-divisors"
+url: "https://github.com/[username]/lyapin-problem-1-2-divisors"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-12"
+keywords:
+  - semigroup theory
+  - Brandt semigroup
+  - Rees matrix semigroup
+  - divisors
+  - universal algebra
+  - positive universal sentences
+  - omega-power
+  - Lyapin notebook
+references:
+  - type: article
+    title: "The Lyapin Notebook: A Collection of Unsolved Problems in Semigroup Theory"
+    authors:
+      - family-names: "Bershadsky"
+        given-names: "S."
+      - family-names: "Kublanovsky"
+        given-names: "S."
+      - family-names: "Mashevitzky"
+        given-names: "G."
+    year: 2026
+    notes: "arXiv:2604.04763, Problem 1.2 (proposed by S. Kublanovsky)."
