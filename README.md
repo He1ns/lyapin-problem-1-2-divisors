@@ -176,6 +176,14 @@ and are **not** part of this release.
 
 ## 10. Citation and license
 
+**Author:** Gaoli Liu — ORCID <https://orcid.org/0009-0006-0107-736X> — <heins001@qq.com>
+
+```
+Liu, Gaoli. lyapin-problem-1-2-divisors: algebraic characterization and positive
+universal (omega)-axiom schemas for divisors of finite Brandt and 0-1 Rees matrix
+semigroups. Version 1.0.0, 2026. https://github.com/He1ns/lyapin-problem-1-2-divisors
+```
+
 See `CITATION.cff`; MIT license (see `LICENSE`). If you use the code or the counting
 data, please cite the paper and the Lyapin Notebook (arXiv:2604.04763).
 

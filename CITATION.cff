@@ -9,13 +9,12 @@ abstract: >-
   the counting of the 1-6 order semigroups satisfying each criterion.
 type: software
 authors:
-  - family-names: "[Author Family Name]"
-    given-names: "[Author Given Name]"
-    affiliation: "[Affiliation]"
-    email: "[author@institution.edu]"
-    orcid: "https://orcid.org/[0000-0000-0000-0000]"
-repository-code: "https://github.com/[username]/lyapin-problem-1-2-divisors"
-url: "https://github.com/[username]/lyapin-problem-1-2-divisors"
+  - family-names: "Liu"
+    given-names: "Gaoli"
+    email: "heins001@qq.com"
+    orcid: "https://orcid.org/0009-0006-0107-736X"
+repository-code: "https://github.com/He1ns/lyapin-problem-1-2-divisors"
+url: "https://github.com/He1ns/lyapin-problem-1-2-divisors"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-12"
