@@ -1,0 +1,143 @@
+/-
+Divisor/Criteria.lean  -- definitions of the criteria and the two cheapest
+lemmas of the paper (Lemma 2.1 and Lemma 4.2).
+
+Contents
+  * zero elements and their uniqueness;
+  * `powS`/`omegaPow` on an idempotent;
+  * **Lemma 2.1** (idempotent lifting) -- fully proved;
+  * **Lemma 4.2** (zero guard) -- fully proved, with and without a zero;
+  * the predicate language used by Theorems 2.2, 2.3, 3.1 and 3.5
+    (walks, endpoint consistency, closed-walk regularity (C1), the
+    idempotent-generated core and its aperiodicity (C2)).
+
+No `sorry`, no `axiom`.
+-/
+
+import Mathlib.Divisor.Defs
+
+namespace Divisor
+
+/-! ## 1. Zero elements -/
+
+/-- `z` is a two-sided zero (the paper's `Z(u,t)` with `t` ranging over `S`). -/
+def IsZeroElem {S : Type*} [Mul S] (z : S) : Prop := ∀ t : S, z * t = z ∧ t * z = z
+
+/-- A zero element is unique. -/
+theorem zero_unique {S : Type*} [Semigroup S] {z u : S}
+    (hz : IsZeroElem z) (hu : IsZeroElem u) : u = z := by
+  have h1 : u * z = u := (hu z).1
+  have h2 : u * z = z := (hz u).2
+  rw [h1] at h2
+  exact h2
+
+/-- **Lemma 4.2** (zero guard), case of a semigroup with zero: `u` absorbs
+everything on both sides iff `u` is the zero. -/
+theorem zero_guard {S : Type*} [Semigroup S] {z : S} (hz : IsZeroElem z) (u : S) :
+    (∀ t : S, u * t = u ∧ t * u = u) ↔ u = z := by
+  constructor
+  · intro hu
+    exact zero_unique hz hu
+  · intro h
+    subst h
+    exact hz
+
+/-- **Lemma 4.2** (zero guard), case of a semigroup without zero: every element
+fails to absorb some element on one of the two sides. -/
+theorem zero_guard_no_zero {S : Type*} [Semigroup S]
+    (h : ¬ ∃ z : S, IsZeroElem z) (u : S) :
+    ∃ t : S, ¬ (u * t = u ∧ t * u = u) := by
+  by_contra hc
+  have hcu : IsZeroElem u := by
+    intro t
+    by_contra ht
+    exact hc ⟨t, ht⟩
+  exact h ⟨u, hcu⟩
+
+/-! ## 2. Idempotent powers -/
+
+/-- Every power of an idempotent is the idempotent itself. -/
+theorem powS_of_idem {S : Type*} [Semigroup S] {e : S} (he : IsIdempotentElem e) :
+    ∀ n : ℕ, powS e n = e
+  | 0 => rfl
+  | n + 1 => by
+      rw [powS_succ, powS_of_idem he n]
+      exact he
+
+/-- The `ω`-power of an idempotent is itself. -/
+theorem omegaPow_of_idem {S : Type*} [Semigroup S] [Fintype S] {e : S}
+    (he : IsIdempotentElem e) : omegaPow e = e := by
+  unfold omegaPow
+  exact powS_of_idem he _
+
+/-- **Lemma 2.1** (idempotent lifting): every idempotent of the image lifts to
+an idempotent of the source, and homomorphisms commute with `omegaPow`. -/
+theorem idempotent_lifting {T Q : FinSemigroup}
+    (φ : T.carrier →ₙ* Q.carrier) (hφ : Function.Surjective φ)
+    {e : Q.carrier} (he : IsIdempotentElem e) :
+    ∃ e' : T.carrier, IsIdempotentElem e' ∧ φ e' = e := by
+  obtain ⟨x, rfl⟩ := hφ e
+  refine ⟨omegaPow x, omegaPow_idem x, ?_⟩
+  rw [map_omegaPow, omegaPow_of_idem he]
+
+/-- Lemma 2.1, second part: if the homomorphism maps the zero of `T` to the
+zero of `Q`, then the lifted idempotent of a non-zero idempotent is non-zero. -/
+theorem idempotent_lifting_ne_zero {T Q : FinSemigroup}
+    (φ : T.carrier →ₙ* Q.carrier) (hφ : Function.Surjective φ)
+    {zT : T.carrier} {zQ : Q.carrier} (hφ0 : φ zT = zQ) {e : Q.carrier} (he : IsIdempotentElem e) (hne : e ≠ zQ) :
+    ∃ e' : T.carrier, IsIdempotentElem e' ∧ φ e' = e ∧ e' ≠ zT := by
+  obtain ⟨e', hidem, hmap⟩ := idempotent_lifting φ hφ he
+  refine ⟨e', hidem, hmap, ?_⟩
+  intro h
+  apply hne
+  rw [← hmap, h, hφ0]
+
+/-! ## 3. Walks and the criteria -/
+
+/-- A walk in `D(Q)`: a non-empty list with all consecutive products non-zero. -/
+def Walk {S : Type*} [Mul S] [Zero S] : List S → Prop
+  | [] => False
+  | [_] => True
+  | a :: b :: l => a * b ≠ 0 ∧ Walk (b :: l)
+
+/-- First element of a list (default `0` on the empty list). -/
+def headD {S : Type*} [Zero S] : List S → S
+  | [] => 0
+  | a :: _ => a
+
+/-- Last element of a list (default `0` on the empty list). -/
+def lastD {S : Type*} [Zero S] : List S → S
+  | [] => 0
+  | [a] => a
+  | _ :: b :: l => lastD (b :: l)
+
+/-- Product of a list (default `0` on the empty list). -/
+def prodL {S : Type*} [Mul S] [Zero S] : List S → S
+  | [] => 0
+  | a :: l => l.foldl (fun x y => x * y) a
+
+/-- A closed walk: a walk whose last-first product is non-zero. -/
+def ClosedWalk {S : Type*} [Mul S] [Zero S] (l : List S) : Prop :=
+  Walk l ∧ l ≠ [] ∧ lastD l * headD l ≠ 0
+
+/-- Endpoint consistency (Theorem 3.1): walks with the same first and last
+element have the same product. -/
+def EndpointConsistent (S : Type*) [Mul S] [Zero S] : Prop :=
+  ∀ l₁ l₂ : List S, Walk l₁ → Walk l₂ →
+    headD l₁ = headD l₂ → lastD l₁ = lastD l₂ → prodL l₁ = prodL l₂
+
+/-- (C1) of Theorem 3.5: closed-walk regularity. -/
+def C1ClosedRegular (S : Type*) [Semigroup S] [Zero S] [Fintype S] : Prop :=
+  ∀ l : List S, Walk l → l ≠ [] → lastD l * headD l ≠ 0 →
+    let w := prodL l
+    w ≠ 0 ∧ omegaPow w * w = w ∧ omegaPow w * headD l = headD l ∧
+      lastD l * omegaPow w = lastD l
+
+/-- The subsemigroup generated by the idempotents of `S`. -/
+def IdemCore (S : Type*) [Mul S] : Subsemigroup S :=
+  Subsemigroup.closure {x : S | IsIdempotentElem x}
+
+/-- (C2) of Theorem 3.5: the idempotent-generated core is aperiodic. -/
+def C2Aperiodic (S : Type*) [Mul S] : Prop :=
+  ∀ w : S, w ∈ IdemCore S → w * w * w = w * w
+

@@ -1,0 +1,46 @@
+# Lean formalization
+
+`Divisor/Defs.lean` and `Divisor/Criteria.lean` are meant to live **inside a
+Mathlib checkout**, in the directory `Mathlib/Divisor/`, so that the module names
+are `Mathlib.Divisor.Defs` and `Mathlib.Divisor.Criteria`.
+
+## Building
+
+```bash
+# from the root of a Mathlib checkout (with `lake exe cache get` already done)
+mkdir -p Mathlib/Divisor
+cp lean/Divisor/Defs.lean     Mathlib/Divisor/
+cp lean/Divisor/Criteria.lean Mathlib/Divisor/
+lake build Mathlib.Divisor.Criteria
+```
+
+`Defs.lean` has no imports beyond `Mathlib`; `Criteria.lean` imports
+`Mathlib.Divisor.Defs`.
+
+Tested with Lean `v4.37.0-rc2` and Mathlib `9f5e3ee2`.
+
+## Status
+
+`Defs.lean` (286 lines): `powS`, `powS_mul`, `exists_idempotent_pow`,
+`omegaPow`, `omegaPow_idem`, `powS_geom`, `idem_pow_unique`, `powS_map`,
+`map_omegaPow`, `FinSemigroup`, `IsDivisor`, `ReesMatrixZero`,
+`BrandtSemigroup`, `DGraph`, `SCCDecomposition`, `BipartiteZeroGraph`,
+`IsSpanningForest`.
+
+`Criteria.lean` (144 lines): zero elements and their uniqueness; the `ω`-power of
+an idempotent; **Lemma 2.1** (idempotent lifting, both parts); **Lemma 4.2**
+(zero guard, with and without a zero); the walk language (`Walk`, `headD`,
+`lastD`, `prodL`, `ClosedWalk`) and the criteria `EndpointConsistent`,
+`C1ClosedRegular`, `IdemCore`, `C2Aperiodic`.
+
+All theorems are proved: no `sorry`, no `axiom`; `#print axioms` reports only
+`propext`, `Classical.choice`, `Quot.sound`.
+
+## Not formalized (see STATUS.md at the repository root)
+
+* sufficiency halves of Theorems 2.2, 2.3, 3.1, 3.5 (explicit host
+  constructions, `F₂`-truncated unit groups, `σ`-normal form);
+* the ultraproduct argument of Theorem 1.3 and the compactness corollary of
+  Theorem 1.2;
+* the counting of Table 1 (covered by `src/verify_order6.py` and
+  `src/enumerate_1_to_6.g` instead).
