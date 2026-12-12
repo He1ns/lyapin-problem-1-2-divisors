@@ -13,11 +13,12 @@ cp lean/Divisor/Defs.lean     Mathlib/Divisor/
 cp lean/Divisor/Criteria.lean Mathlib/Divisor/
 cp lean/Divisor/Graph.lean    Mathlib/Divisor/
 cp lean/Divisor/Statements.lean Mathlib/Divisor/
-lake build Mathlib.Divisor.Statements
+cp lean/Divisor/Brandt.lean    Mathlib/Divisor/
+lake build Mathlib.Divisor.Brandt Mathlib.Divisor.Statements
 ```
 
-`Defs.lean` has no imports beyond `Mathlib`; `Criteria.lean` imports `Mathlib.Divisor.Defs`; `Graph.lean` imports `Mathlib.Divisor.Criteria`; `Statements.lean`
-imports `Mathlib.Divisor.Graph`.
+`Defs.lean` has no imports beyond `Mathlib`; `Criteria.lean` imports `Mathlib.Divisor.Defs`; `Graph.lean` imports `Mathlib.Divisor.Criteria`; `Statements.lean` imports `Mathlib.Divisor.Graph`; `Brandt.lean` imports
+`Mathlib.Divisor.Graph` as well.
 
 Tested with Lean `v4.37.0-rc2` and Mathlib `9f5e3ee2`.
 
@@ -44,6 +45,12 @@ an idempotent; **Lemma 2.1** (idempotent lifting, both parts); **Lemma 4.2**
 four main characterisations `theorem_2_2`, `theorem_2_3`, `theorem_3_1`,
 `theorem_3_5` stated as `IsDivisor K Q ↔ Criterion`, with the sufficiency
 direction taken as an explicit hypothesis.
+
+`Brandt.lean` (70 lines): `bElt`, `bElt_mul`, `walkElt`, `lastFin`,
+`prodL_walk` -- the computation that a walk in `B_n(1)` multiplies to
+`(first, 1, last)`, which is the core of the necessity direction of
+Theorem 2.2. `Graph.lean` also contains the concrete graph `D(Q)`
+(`dgraphEdge`, `dgraph`) as a `DGraph`.
 
 All theorems are proved: no `sorry`, no `axiom`; `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound`.

@@ -39,6 +39,15 @@ def rr (x : S) : Gamma S := Quotient.mk (gammaSetoid (S := S)) (Sum.inr x)
 theorem rr_eq_ell {x y : S} (h : x * y ≠ 0) : rr x = ell y :=
   Quotient.sound (Relation.EqvGen.rel (r := GammaRel) (Sum.inr x) (Sum.inl y) ⟨x, y, rfl, rfl, h⟩)
 
+/-- The edge relation of the paper's graph `D(Q)`: `x → y` iff `x * y ≠ 0`. -/
+def dgraphEdge (x y : S) : Prop := x * y ≠ 0
+
+/-- `D(Q)` as a `DGraph` (the bundled structure of `Defs.lean`). -/
+def dgraph [Fintype S] [DecidableEq S] : DGraph S where
+  edge := dgraphEdge (S := S)
+  decEdge := fun x y => inferInstanceAs (Decidable (x * y ≠ 0))
+  edge_mul := fun _ _ h => h
+
 /-- A legal `~`-walk in `Γ_Q`: non-zero elements with `r(x_t) = ℓ(x_{t+1})`. -/
 def WalkG : List S → Prop
   | [] => False
