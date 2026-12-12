@@ -11,11 +11,12 @@ are `Mathlib.Divisor.Defs` and `Mathlib.Divisor.Criteria`.
 mkdir -p Mathlib/Divisor
 cp lean/Divisor/Defs.lean     Mathlib/Divisor/
 cp lean/Divisor/Criteria.lean Mathlib/Divisor/
-lake build Mathlib.Divisor.Criteria
+cp lean/Divisor/Graph.lean    Mathlib/Divisor/
+lake build Mathlib.Divisor.Graph
 ```
 
-`Defs.lean` has no imports beyond `Mathlib`; `Criteria.lean` imports
-`Mathlib.Divisor.Defs`.
+`Defs.lean` has no imports beyond `Mathlib`; `Criteria.lean` imports `Mathlib.Divisor.Defs`; `Graph.lean` imports
+`Mathlib.Divisor.Criteria`.
 
 Tested with Lean `v4.37.0-rc2` and Mathlib `9f5e3ee2`.
 
@@ -32,6 +33,11 @@ an idempotent; **Lemma 2.1** (idempotent lifting, both parts); **Lemma 4.2**
 (zero guard, with and without a zero); the walk language (`Walk`, `headD`,
 `lastD`, `prodL`, `ClosedWalk`) and the criteria `EndpointConsistent`,
 `C1ClosedRegular`, `IdemCore`, `C2Aperiodic`.
+
+`Graph.lean` (85 lines): the class graph `Γ_Q` (`GammaRel`,
+`gammaSetoid`, `Gamma`, `ell`, `rr`), the lemma `rr_eq_ell`, legal walks
+`WalkG`, and the criteria `BipPathConsistent` (Theorem 2.2) and `DCR`
+(Theorem 2.3).
 
 All theorems are proved: no `sorry`, no `axiom`; `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound`.
