@@ -34,7 +34,7 @@ TOTAL_EXPECTED := [1, 5, 24, 188, 1915, 28634];
 DBCOMB_EXPECTED := [1, 2, 5, 13, 39, 119];
 DB_EXPECTED := [1, 3, 7, 20, 64, 220];
 DR01COMB_EXPECTED := [1, 4, 9, 29, 122, 618];
-DR01_EXPECTED := [1, 5, 11, 38, 157, 853];
+DR01_EXPECTED := [1, 5, 11, 38, 157, 857];   # order 6 corrected: see README sec. 6
 
 IsRectBandT := function(T)
     local n, a, b;
