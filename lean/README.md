@@ -12,11 +12,12 @@ mkdir -p Mathlib/Divisor
 cp lean/Divisor/Defs.lean     Mathlib/Divisor/
 cp lean/Divisor/Criteria.lean Mathlib/Divisor/
 cp lean/Divisor/Graph.lean    Mathlib/Divisor/
-lake build Mathlib.Divisor.Graph
+cp lean/Divisor/Statements.lean Mathlib/Divisor/
+lake build Mathlib.Divisor.Statements
 ```
 
-`Defs.lean` has no imports beyond `Mathlib`; `Criteria.lean` imports `Mathlib.Divisor.Defs`; `Graph.lean` imports
-`Mathlib.Divisor.Criteria`.
+`Defs.lean` has no imports beyond `Mathlib`; `Criteria.lean` imports `Mathlib.Divisor.Defs`; `Graph.lean` imports `Mathlib.Divisor.Criteria`; `Statements.lean`
+imports `Mathlib.Divisor.Graph`.
 
 Tested with Lean `v4.37.0-rc2` and Mathlib `9f5e3ee2`.
 
@@ -38,6 +39,11 @@ an idempotent; **Lemma 2.1** (idempotent lifting, both parts); **Lemma 4.2**
 `gammaSetoid`, `Gamma`, `ell`, `rr`), the lemma `rr_eq_ell`, legal walks
 `WalkG`, and the criteria `BipPathConsistent` (Theorem 2.2) and `DCR`
 (Theorem 2.3).
+
+`Statements.lean` (90 lines): `ZeroFinSemigroup`, `toFinSemigroup`, and the
+four main characterisations `theorem_2_2`, `theorem_2_3`, `theorem_3_1`,
+`theorem_3_5` stated as `IsDivisor K Q ↔ Criterion`, with the sufficiency
+direction taken as an explicit hypothesis.
 
 All theorems are proved: no `sorry`, no `axiom`; `#print axioms` reports only
 `propext`, `Classical.choice`, `Quot.sound`.
