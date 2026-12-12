@@ -33,14 +33,14 @@ jobs:
       - name: Compile main.tex
         uses: xu-cheng/latex-action@v3
         with:
-          root_file: paper/main.tex
+          working_directory: paper
+          root_file: main.tex
           latexmk_use_xelatex: true
-          args: -interaction=nonstopmode -file-line-error
 
       - name: Check output
         run: |
+          ls -l paper/ || true
           test -f paper/main.pdf
-          ls -l paper/main.pdf
 
       - uses: actions/upload-artifact@v4
         with:
