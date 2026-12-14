@@ -17,7 +17,7 @@ repository-code: "https://github.com/He1ns/lyapin-problem-1-2-divisors"
 url: "https://github.com/He1ns/lyapin-problem-1-2-divisors"
 license: MIT
 version: "1.0.0"
-date-released: "2026-12-12"
+date-released: "2026-12-14"
 keywords:
   - semigroup theory
   - Brandt semigroup

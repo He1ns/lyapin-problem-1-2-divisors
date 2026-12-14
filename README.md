@@ -97,7 +97,10 @@ lyapin-problem-1-2-divisors/
 │   ├── export_order6_tables.g      # (re)generates data/order6_tables.txt
 │   ├── verify_certificates.g       # GAP certificate checker (quotient tables)
 │   └── run_all.py                  # one-command acceptance script
-└── lean/Divisor/Defs.lean          # Lean 4 + Mathlib base (no sorry, no axiom)
+└── lean/
+    ├── README.md                    # Lean 4 build instructions and final status
+    ├── 目前进度.md                  # historical progress snapshot (2026-12-13)
+    └── Divisor/                     # Lean 4 modules (see lean/README.md)
 ```
 
 ## 6. Verification
@@ -145,7 +148,7 @@ cross-check is consistent:
 * Python 3.10+ (standard library only).
 * GAP 4.16.1 with `Semigroups` 5.6.3 and `Smallsemi` 0.7.2 (optional; needed only for
   `enumerate_1_to_6.g`, `verify_certificates.g`, `export_order6_tables.g`).
-* Lean 4 with Mathlib (for `lean/Divisor/Defs.lean`; tested with Lean v4.37.0-rc2,
+* Lean 4 with Mathlib (for `lean/Divisor/*.lean`; tested with Lean v4.37.0-rc2,
   Mathlib commit 9f5e3ee2).
 
 ## 8. Quick start
@@ -157,26 +160,41 @@ python src/verify_order6.py              # independent order-6 recomputation
 python src/run_all.py                    # full acceptance run (runs GAP if available)
 
 cd paper && xelatex main.tex && xelatex main.tex
-cd lean  && lake env lean Divisor/Defs.lean   # requires a Mathlib-enabled project
+
+# Lean formalization (requires a Mathlib checkout; see lean/README.md)
+cd <mathlib>
+mkdir -p Mathlib/Divisor
+cp <path-to-repo>/lean/Divisor/*.lean Mathlib/Divisor/
+lake build Mathlib.Divisor.BrandtFull Mathlib.Divisor.ReesFull Mathlib.Divisor.UnboundedVars
 ```
 
 ## 9. Lean formalization status
 
-`lean/Divisor/Defs.lean` (286 lines) is the compiled base of the formalization:
+The four structural characterization theorems (2.2, 2.3, 3.1, 3.5), Proposition 1.1,
+and Theorem 1.2 are formalized in Lean 4 + Mathlib in `lean/Divisor/`. The current
+modules use namespace `DivisorCore`:
 
-* `powS`, `powS_mul`, `exists_idempotent_pow` (pigeonhole via
-  `Fintype.exists_ne_map_eq_of_card_lt`);
-* `omegaPow`, `omegaPow_idem`, **`idem_pow_unique`**, `powS_map`,
-  **`map_omegaPow`** (homomorphisms preserve the ω-power);
-* `FinSemigroup`, `IsDivisor`;
-* `ReesMatrixZero` and `BrandtSemigroup` with their `Semigroup` instances;
-* `DGraph`, `SCCDecomposition`, `BipartiteZeroGraph`, `IsSpanningForest` and a
-  `decide`-checked non-vacuity example.
+* `CoreTheorems.lean` — ω-powers, zero elements, Rees/Brandt semigroups, walks,
+  the criteria, Theorems 2.2 and 3.1, the (C1)/(C2) necessity for Theorem 3.5,
+  and Proposition 1.1;
+* `ExplicitGroups.lean`, `BrandtFull.lean`, `ReesSCC.lean`, `ReesFull.lean` —
+  explicit finite host constructions, Lemmas 3.2/3.3/3.4, Theorem 2.3, and the full
+  Theorem 3.5;
+* `UnboundedVars.lean` — Theorem 1.2 (`nk_not_in_DRclass` and
+  `nk_subsemigroup_in_DBcomb`).
 
-It builds with **zero `sorry` and zero `axiom`** (`#print axioms` lists only
-`propext`, `Classical.choice`, `Quot.sound`). The remaining modules
-(`NegativeBounds`, `Brandt`, `Rees`, `AxiomSchemas`, `Examples`) are work in progress
-and are **not** part of this release.
+All current modules have **zero `sorry` and zero `axiom`**; the 12-item audit in
+`lean/Divisor/AxiomAudit.lean` reports only `propext`, `Classical.choice`, and
+`Quot.sound`. See `lean/README.md` for build instructions.
+
+The original `Defs.lean`, `Criteria.lean`, `Graph.lean`, `Statements.lean`, and
+`Brandt.lean` (namespace `Divisor`) are retained as legacy modules; they contain
+earlier auxiliary results (including Lemma 2.1 and Lemma 4.2), but their conditional
+main-theorem statements are superseded by the complete `DivisorCore` formalization.
+
+Not formalized in this release: the ultraproduct/ω-necessity argument of Theorem 1.3,
+the positive universal (ω)-axiom schema theorem (Theorem 4.2), and the Table 1
+counting, which is verified by the GAP/Python code in `src/`.
 
 ## 10. Citation and license
 
@@ -207,8 +225,9 @@ data, please cite the paper and the Lyapin Notebook (arXiv:2604.04763).
   5 阶宿主证书 `SmallSemigroup(5,1813)`（33 阶宿主 `M⁰(C₂;4,4;P)` 的 8 元子半群商）。
 * **复现**：`python src/run_all.py` 一键验收；Python 与 GAP 两套独立实现给出同样的
   四列计数。
-* **形式化**：`lean/Divisor/Defs.lean` 为编译通过、零 `sorry`/零 `axiom` 的 Lean 4
-  底座（ω 幂存在性、幂等幂唯一性、同态保持性）。
+* **形式化**：`lean/Divisor/` 现包含完整的 Lean 4 结构定理形式化——四条主结构定理、
+  命题 1.1、定理 1.2 均为零 `sorry`/零 `axiom`（说明见 `lean/README.md`）；旧的
+  `Defs.lean` 等保留为历史/辅助模块。定理 4.2（公理模式）与定理 1.3 未在 Lean 中形式化。
 
 数据与论文一致；附录 A.3 的 `SmallSemigroup(5,1870)` 表经独立复核无误（零元为 4，
 元素 0 是普通元素，`0·2 = 0 ≠ 4` 为合法非零乘积）。
