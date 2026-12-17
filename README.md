@@ -8,6 +8,13 @@ S. Kublanovsky: characterise the divisors of finite Brandt semigroups and of fin
 0-1 Rees matrix semigroups, and describe the corresponding positive universal
 (ω)-axiom schemas.
 
+> **Problem:** Lyapin Notebook Problem 1.2  
+> **Title:** Algebraic Characterization and Positive Universal (ω)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups  
+> **Author:** Gaoli Liu (heins001@qq.com)  
+> **Project page:** <https://he1ns.github.io/lyapin-problem-1-2-divisors/>  
+> **PDF:** <https://github.com/He1ns/lyapin-problem-1-2-divisors/raw/main/paper/paper.pdf>  
+> **Summary:** Resolves Lyapin Notebook Problem 1.2 by characterizing the divisors of finite Brandt semigroups and finite 0-1 Rees matrix semigroups, with explicit finite host constructions and recursive positive universal (ω)-axiom schemas; includes GAP/Python computations (orders 1–6, all 30,767 classes) and a zero-sorry Lean 4 formalization of the main structural theorems.
+
 ---
 
 ## 1. The problem
@@ -231,3 +238,17 @@ data, please cite the paper and the Lyapin Notebook (arXiv:2604.04763).
 
 数据与论文一致；附录 A.3 的 `SmallSemigroup(5,1870)` 表经独立复核无误（零元为 4，
 元素 0 是普通元素，`0·2 = 0 ≠ 4` 为合法非零乘积）。
+
+---
+
+## BibTeX
+
+```bibtex
+@misc{Liu2026LyapinProblem12,
+  author       = {Gaoli Liu},
+  title        = {Algebraic Characterization and Positive Universal (omega)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups},
+  year         = {2026},
+  howpublished = {Preprint and software release},
+  url          = {https://github.com/He1ns/lyapin-problem-1-2-divisors}
+}
+```

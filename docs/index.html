@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebraic Characterization and Positive Universal (ω)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups | Gaoli Liu</title>
+<meta name="description" content="Resolution of Lyapin Notebook Problem 1.2: algebraic characterization of divisors of finite Brandt semigroups and finite 0-1 Rees matrix semigroups, explicit finite host constructions, recursive positive universal (ω)-axiom schemas, GAP/Python computations, and a zero-sorry Lean 4 formalization of the structural theorems.">
+<meta name="keywords" content="Lyapin Notebook, Problem 1.2, finite semigroups, Brandt semigroups, 0-1 Rees matrix semigroups, divisors, pseudovarieties, universal algebra, positive universal (ω)-axiom schemas, omega-power, Graham-Houghton graph, GAP 4, Python, Lean 4, Mathlib, formal verification, open problem solution, Gaoli Liu">
+<meta name="author" content="Gaoli Liu">
+<link rel="canonical" href="https://he1ns.github.io/lyapin-problem-1-2-divisors/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Algebraic Characterization and Positive Universal (ω)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups">
+<meta property="og:description" content="Resolution of Lyapin Notebook Problem 1.2: algebraic characterization of divisors of finite Brandt semigroups and finite 0-1 Rees matrix semigroups, explicit finite host constructions, recursive positive universal (ω)-axiom schemas, GAP/Python computations, and a zero-sorry Lean 4 formalization of the structural theorems.">
+<meta property="og:url" content="https://he1ns.github.io/lyapin-problem-1-2-divisors/">
+<meta property="og:pdf" content="https://he1ns.github.io/lyapin-problem-1-2-divisors/paper.pdf">
+<!-- Google Scholar metadata -->
+<meta name="citation_title" content="Algebraic Characterization and Positive Universal (ω)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups">
+<meta name="citation_author" content="Liu, Gaoli">
+<meta name="citation_publication_date" content="2026/12/14">
+<meta name="citation_online_date" content="2026/12/14">
+<meta name="citation_abstract_html_url" content="https://he1ns.github.io/lyapin-problem-1-2-divisors/">
+<meta name="citation_pdf_url" content="https://he1ns.github.io/lyapin-problem-1-2-divisors/paper.pdf">
+<meta name="citation_language" content="en">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "Algebraic Characterization and Positive Universal (ω)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups",
+  "name": "Algebraic Characterization and Positive Universal (ω)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups",
+  "author": {
+    "@type": "Person",
+    "name": "Gaoli Liu",
+    "email": "heins001@qq.com",
+    "familyName": "Liu",
+    "givenName": "Gaoli"
+  },
+  "datePublished": "2026-12-14",
+  "dateModified": "2026-12-14",
+  "inLanguage": "en",
+  "keywords": "Lyapin Notebook, Problem 1.2, finite semigroups, Brandt semigroups, 0-1 Rees matrix semigroups, divisors, pseudovarieties, universal algebra, positive universal (ω)-axiom schemas, omega-power, Graham-Houghton graph, GAP 4, Python, Lean 4, Mathlib, formal verification, open problem solution, Gaoli Liu",
+  "abstract": "We investigate Problem 1.2 of The Lyapin's Notebook (arXiv:2604.04763), posed by S. Kublanovsky, concerning the divisors (homomorphic images of subsemigroups) of finite Brandt semigroups and finite completely 0-simple semigroups over 0-1 sandwich matrices. We establish structural characterizations, explicit finite host constructions, and recursive positive universal (ω)-axiom schemas for all four divisor classes. In particular, we prove that none of the four classes forms a pseudovariety or quasivariety, none admits an axiom basis with bounded variables, and the unary ω-power operation is indispensable in the positive universal fragment when arbitrary finite structure groups are allowed. Computational verification across all 30767 isomorphism classes of semigroups of orders 1–6 yields the exact criterion counts (179, 315, 783, 1069) together with explicit certificates for minimal separating examples.",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://he1ns.github.io/lyapin-problem-1-2-divisors/",
+  "codeRepository": "https://github.com/He1ns/lyapin-problem-1-2-divisors",
+  "sameAs": [
+    "https://github.com/He1ns/lyapin-problem-1-2-divisors",
+    "https://he1ns.github.io/lyapin-problem-1-2-divisors/paper.pdf"
+  ],
+  "isBasedOn": "Lyapin Notebook Problem 1.2",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://he1ns.github.io/lyapin-problem-1-2-divisors/paper.pdf",
+    "encodingFormat": "application/pdf"
+  }
+}
+</script>
+<style>
+:root { --fg:#1a1a1a; --muted:#5a5a5a; --accent:#0b5fa5; --bg:#fbfbfa; --card:#ffffff; --border:#e3e3e0; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.65; }
+a { color:var(--accent); }
+.wrap { max-width:980px; margin:0 auto; padding:28px 22px 60px; }
+.kicker { text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; font-weight:700; color:var(--muted); margin:0 0 8px; }
+h1 { font-family:Georgia,"Times New Roman",serif; font-size:2rem; line-height:1.25; margin:0 0 10px; }
+h2 { font-family:Georgia,"Times New Roman",serif; font-size:1.25rem; margin:0 0 12px; }
+.meta { color:var(--muted); font-size:.98rem; margin:0 0 12px; }
+.sub { color:var(--muted); margin:0 0 14px; }
+.buttons { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 8px; }
+.btn { display:inline-block; padding:10px 16px; border-radius:7px; text-decoration:none; font-weight:600; font-size:.95rem; border:1px solid var(--accent); color:var(--accent); background:#fff; }
+.btn.primary { background:var(--accent); color:#fff; }
+section { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin:18px 0; }
+.lead { font-size:1.04rem; }
+ul { margin:8px 0 0 20px; padding:0; }
+li { margin:7px 0; }
+pre { background:#f4f6f8; border:1px solid var(--border); border-radius:8px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9rem; line-height:1.5; }
+code { font-family:inherit; }
+footer { color:var(--muted); font-size:.9rem; margin-top:30px; border-top:1px solid var(--border); padding-top:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="kicker">Lyapin Notebook · Problem 1.2</p>
+<h1>Algebraic Characterization and Positive Universal (ω)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups</h1>
+<p class="meta"><strong>Gaoli Liu</strong> · heins001@qq.com · December 2026</p>
+<p class="sub">A solution to Problem 1.2 of the Lyapin Notebook (arXiv:2604.04763).</p>
+<div class="buttons">
+<a class="btn primary" href="paper.pdf" download>Download PDF</a>
+<a class="btn" href="https://github.com/He1ns/lyapin-problem-1-2-divisors">GitHub repository</a>
+</div>
+</header>
+
+<section>
+<h2>Abstract</h2>
+<p class="lead">We investigate Problem 1.2 of <em>The Lyapin's Notebook</em> (arXiv:2604.04763), posed by S. Kublanovsky, concerning the divisors (homomorphic images of subsemigroups) of finite Brandt semigroups and finite completely 0-simple semigroups over 0-1 sandwich matrices. We establish structural characterizations, explicit finite host constructions, and recursive positive universal (ω)-axiom schemas for all four divisor classes. In particular, we prove that none of the four classes forms a pseudovariety or quasivariety, none admits an axiom basis with bounded variables, and the unary ω-power operation is indispensable in the positive universal fragment when arbitrary finite structure groups are allowed. Computational verification across all 30767 isomorphism classes of semigroups of orders 1–6 yields the exact criterion counts (179, 315, 783, 1069) together with explicit certificates for minimal separating examples.</p>
+</section>
+
+<section>
+<h2>Core results</h2>
+<ul>
+<li><strong>Theorem 2.2 (combinatorial Brandt divisors).</strong> A finite semigroup Q belongs to D(B_comb) if and only if Q has a zero and satisfies bipartite path consistency in the Graham–Houghton graph Γ_Q.</li>
+<li><strong>Theorem 2.3 (Brandt divisors).</strong> A finite semigroup Q belongs to D(B) if and only if Q is a finite group, or Q has a zero and satisfies directed-cycle regularity (DCR).</li>
+<li><strong>Theorem 3.1 (combinatorial 0-1 Rees divisors).</strong> A finite semigroup Q belongs to D(R01^comb) if and only if Q is a finite rectangular band, or Q has a zero and satisfies endpoint consistency for walks of D(Q).</li>
+<li><strong>Theorem 3.5 (0-1 Rees divisors).</strong> A finite semigroup Q belongs to D(R01) if and only if Q is a finite rectangular group, or Q has a zero and satisfies (C1) closed-walk regularity, (C2) aperiodicity of the idempotent-generated core, and (C3) free-product path consistency.</li>
+<li><strong>Theorem 4.2.</strong> The four recursive families of positive universal (ω)-axiom schemas are sound and complete for the four classes.</li>
+</ul>
+<p>In addition, the paper shows that none of the four classes forms a pseudovariety or quasivariety, none admits an axiom basis with bounded variables, and the unary ω-power operation is indispensable in the positive universal fragment when arbitrary finite structure groups are allowed.</p>
+</section>
+
+<section>
+<h2>Verification</h2>
+<ul>
+<li><strong>GAP 4 + Smallsemi.</strong> The repository includes GAP 4 enumeration and certificate scripts. Across all 30,767 isomorphism classes of semigroups of orders 1–6, the four criteria have counts 179, 315, 783, and 1069.</li>
+<li><strong>Python.</strong> Independent Python scripts (including src/verify_order6.py and src/run_all.py) recompute the criteria and audit the certificates.</li>
+<li><strong>Lean 4 / Mathlib.</strong> The Lean 4 formalization in lean/Divisor/ proves the four structural characterization theorems, Proposition 1.1, and Theorem 1.2 with zero sorry and zero axiom. The 12-item audit in lean/Divisor/AxiomAudit.lean reports only propext, Classical.choice, and Quot.sound.</li>
+</ul>
+<p>The Lean formalization does not include the positive universal (ω)-axiom schema theorem (Theorem 4.2) or the ultraproduct theorem (Theorem 1.3).</p>
+</section>
+
+<section>
+<h2>Citation</h2>
+<pre><code>@misc{Liu2026LyapinProblem12,
+  author       = {Gaoli Liu},
+  title        = {Algebraic Characterization and Positive Universal (omega)-Axiom Schemas for Divisors of Finite Brandt Semigroups and 0-1 Rees Matrix Semigroups},
+  year         = {2026},
+  howpublished = {Preprint and software release},
+  url          = {https://github.com/He1ns/lyapin-problem-1-2-divisors}
+}</code></pre>
+</section>
+
+<footer>© 2026 Gaoli Liu · MIT License · <a href="https://github.com/He1ns/lyapin-problem-1-2-divisors">github.com/He1ns/lyapin-problem-1-2-divisors</a></footer>
+</div>
+</body>
+</html>
